@@ -41,7 +41,8 @@
 - [ ] Assemble the 50-image licensed set with sources and categories.
 - [ ] Expand benchmark to 50 images and run the full Gate 1.
 - [ ] Real mid-range/low-end phone tests.
-- [ ] Deploy to Cloudflare Pages (private preview) and re-run the smoke test.
+- [x] Deploy to Cloudflare Pages (test) and re-run the smoke test:
+      <https://bgcut-9kk.pages.dev>.
 
 ## Next (before launch)
 

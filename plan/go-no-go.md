@@ -90,5 +90,6 @@ met under test load, so treat it as open.
 | 2026-12-07 | 1a (6 images) | provisional pass | 6/6 acceptable, 4–5/5; 1024 WebGPU 4.1–4.5 s; 512 WASM 5.6–6.6 s; no catastrophes |
 | 2026-12-07 | 2 (desktop) | provisional pass | warm 4.1–4.5 s spike, 8.7–9.9 s app under Playwright; 123 MB download; 1024 WASM OOM avoided; fresh profile end-to-end 42 s |
 | 2026-12-07 | 2 (other browsers/phones) | pending | Chromium desktop only; Firefox/Safari and real phones untested |
+| 2026-12-07 | deploy (test) | live | <https://bgcut-9kk.pages.dev>; fresh-profile smoke pass; unlisted, not a launch |
 | 2026-12-07 | 1 (full 50) | pending | needs 50 images, 2 blind reviewers, real phones |
 | 2026-12-07 | 3 | pending | server fallback deferred; browser path works without it |

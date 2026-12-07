@@ -17,9 +17,10 @@ The only architecture that scales to $0 is browser-side inference. The Phase 1
 spike showed that a 1024 model runs on WebGPU and a 512 model runs on WASM as a
 universal fallback. A server-side path is no longer required for v0.1.
 
-**State (2026-12-07):** the Phase 2 browser MVP is built and passes local
-end-to-end tests in Chromium, but it is not deployed. The 50-image blind gate and
-real-phone tests are still open.
+**State (2026-12-07):** the Phase 2 browser MVP is built, passes local
+end-to-end tests, and is live as a test deployment at
+<https://bgcut-9kk.pages.dev>. The 50-image blind gate and real-phone tests are
+still open; the test URL is not a launch.
 
 | Path | Quality | Cost | Scale | Verdict |
 |---|---|---|---|---|

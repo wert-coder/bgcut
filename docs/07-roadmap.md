@@ -22,12 +22,12 @@
 Gate 1a (six images) passed.
 **If fail:** stop. Publish the benchmark if useful.
 
-## Phase 2 — Browser MVP (built locally, not deployed)
+## Phase 2 — Browser MVP (built, test deployment live)
 
 **Goal:** a usable one-page tool.
 **Deliverables:**
-- Vite + TypeScript app on Cloudflare Pages (build validated with Wrangler;
-  deployment still pending).
+- Vite + TypeScript app on Cloudflare Pages (test deployment live at
+  <https://bgcut-9kk.pages.dev>).
 - Drag/drop, paste, preview, checkerboard, download.
 - Web Worker inference: 1024 WebGPU primary, 512 WebGPU fast path, 512 WASM fallback.
 - Model loader with progress + browser cache, pinned revisions and hashes.
@@ -35,10 +35,11 @@ Gate 1a (six images) passed.
 - Playwright smoke test covering all three inference paths and a large input.
 - MIT license, app README, privacy note.
 
-**Status (2026-12-07):** built and locally tested. `npm run build` is 592 KB with
-no file over the Pages 25 MiB cap. Smoke tests pass for 1024 WebGPU, 512 WebGPU,
-512 WASM, a 3000×4500 image, mobile emulation, invalid files, warm cache, and
-download. Not publicly deployed by design.
+**Status (2026-12-07):** built, locally tested, and deployed as an unlisted test
+URL. `npm run build` is 596 KB with no file over the Pages 25 MiB cap. Smoke
+tests pass for 1024 WebGPU, 512 WebGPU, 512 WASM, a 3000×4500 image, mobile
+emulation, invalid files, warm cache, and download. The Cloudflare URL also
+passed a fresh-profile end-to-end run. Not launched; Gate 1 is still open.
 
 **Time:** 1–2 weeks part-time.
 **Gate:** works on 3 browsers; first cutout within budget. Desktop Chromium

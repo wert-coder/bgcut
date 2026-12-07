@@ -125,8 +125,14 @@ npx wrangler pages deploy dist --project-name bgcut
 The site is static: no Pages Functions, no bindings, no environment variables.
 `public/_headers` sets caching and basic security headers. `npm run deploy` does
 both build and upload; it needs a Cloudflare login with Pages access and a
-project named `bgcut` (edit the name in `package.json` if yours differs). Do not
-deploy publicly until the launch gates in `../plan/go-no-go.md` pass.
+project named `bgcut` (edit the name in `package.json` if yours differs).
+
+**Test deployment (2026-12-07):** <https://bgcut-9kk.pages.dev>. The project is
+named `bgcut`; Cloudflare assigned the `bgcut-9kk` subdomain because `bgcut` was
+already taken. A fresh-profile smoke test against this URL passed, including the
+Hugging Face model and jsDelivr runtime downloads. This is a test URL, not a
+launch; keep it unlisted until Gate 1 and the launch checklist pass. It sends
+`X-Robots-Tag: noindex` and a disallow-all `robots.txt`.
 
 ## Known limits
 

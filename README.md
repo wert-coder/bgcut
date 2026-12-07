@@ -2,10 +2,11 @@
 
 > Free, private, MIT-licensed background removal that runs in your browser. Hosted on Cloudflare at zero marginal cost.
 
-**Status: Phase 2 — browser MVP built and passing local end-to-end tests, not
-deployed.** The Phase 1 spike passed provisionally on six images; the full
-50-image blind gate and real-device tests are still required before launch.
-Results: [`benchmark/results-2026-12-07.md`](benchmark/results-2026-12-07.md).
+**Status: Phase 2 — browser MVP built, passing end-to-end tests, and live as a
+test deployment at <https://bgcut-9kk.pages.dev>.** The Phase 1 spike passed
+provisionally on six images; the full 50-image blind gate and real-device tests
+are still required before launch. Results:
+[`benchmark/results-2026-12-07.md`](benchmark/results-2026-12-07.md).
 
 **Decisions so far:** private until launch · working name `bgcut` · browser-only
 for v0.1 · **$0 budget** (no paid services or benchmark credits).
@@ -58,8 +59,8 @@ fallback. Build, test, and deploy details are in [app/README.md](app/README.md).
 
 `app/` is the production browser MVP. `benchmark/spike/` is the throwaway
 quality/perf harness; it is not the product. No model weights are committed.
-The repo stays private and the app stays undeployed until Gate 1 and the launch
-checklist pass.
+The repo stays private. The Pages URL above is a test deployment, not a launch:
+the 50-image gate and launch checklist are still open.
 
 ## License
 
