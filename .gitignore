@@ -1,0 +1,28 @@
+# OS
+.DS_Store
+
+# Node
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+
+# Cloudflare
+.wrangler/
+
+# Models (never commit weights)
+*.onnx
+*.safetensors
+*.bin
+*.pth
+*.pt
+
+# Benchmark data (licensed images, model outputs)
+benchmark/images/*
+!benchmark/images/.gitkeep
+benchmark/out/*
+!benchmark/out/.gitkeep
+
+# Local notes
+*.local.md

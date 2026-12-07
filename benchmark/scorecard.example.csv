@@ -1,0 +1,3 @@
+image_id,category,model,resolution,reference,acceptable,score,halo,holes,missing,extra,notes
+p01,hair-straight,birefnet-lite,1024,removebg,yes,4,minor,none,none,none,
+p01,hair-straight,removebg,1024,reference,yes,5,none,none,none,none,

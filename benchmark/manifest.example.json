@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "images": [
+    {
+      "id": "p01",
+      "file": "images/p01.jpg",
+      "category": "hair-straight",
+      "source": "https://example.com/photo",
+      "author": "Name",
+      "license": "Unsplash License",
+      "notes": "studio portrait, dark background"
+    }
+  ]
+}

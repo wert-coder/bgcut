@@ -1,0 +1,66 @@
+# Overview
+
+## The question
+
+Can we ship a remove.bg-quality background remover that is:
+
+- free for users,
+- MIT-licensed on GitHub,
+- hosted entirely on Cloudflare,
+- and costs us $0 to run?
+
+## Short answer
+
+**Yes for the site and for most images. No for unlimited server-side inference.**
+
+The only architecture that scales to $0 is browser-side inference. Cloudflare's free server-side options are real but capped:
+
+| Path | Quality | Cost | Scale | Verdict |
+|---|---|---|---|---|
+| Browser + BiRefNet-lite | close to remove.bg | $0 | unlimited | **primary** |
+| Cloudflare Images `segment` | BiRefNet, server-side | $0 up to 5k/month | capped | **fallback / MVP shortcut** |
+| Workers AI standalone model | n/a | 10k neurons/day | no public bg model | not viable today |
+| Containers + rembg | high | $5/mo + usage | paid | later, if ever |
+
+## Why now
+
+- BiRefNet is MIT-licensed, high-resolution, and beat U2Net/IS-Net/SAM in Cloudflare's own background-removal evaluation.
+- Cloudflare Images now exposes `segment=foreground` powered by BiRefNet on the free plan (5,000 unique transformations/month, open beta).
+- Browsers have WebGPU and mature ONNX runtimes; a 100–225 MB model is cacheable.
+- Removing a background is a commodity task with clear demand and no lock-in.
+
+## What "remove.bg-level" means
+
+Not "identical on every image." It means:
+
+- 90%+ of normal portraits, products, pets, and objects pass a blind quality check;
+- no catastrophic failures on common photos;
+- fine hair/fur, glass, and very high-res edges may still lose to remove.bg;
+- speed and UX are good enough that people use it twice.
+
+The benchmark in [06-quality-plan.md](06-quality-plan.md) turns this into a pass/fail gate.
+
+## The experience
+
+1. Drop / paste an image.
+2. Model runs locally (or server fallback).
+3. Preview cutout on checkerboard; toggle background color.
+4. Download transparent PNG/WebP.
+5. No account, no watermark, no upload in browser mode.
+
+## Top risks
+
+1. **Quality on hard edges.** If BiRefNet-lite visibly loses on hair/fur, the promise weakens. Mitigation: use full BiRefNet server-side for HD; matting refinement.
+2. **Model download / mobile performance.** 100 MB+ first load and mobile memory limits. Mitigation: cache, quantized/512 model, server fallback, clear progress UI.
+3. **Free-tier changes.** Cloudflare can change quotas or end the open beta. Mitigation: browser-first, no hard dependency on Images.
+4. **Abuse of the server fallback.** 5k/month is easy to burn. Mitigation: Turnstile, per-IP limits, global budget, browser-first.
+5. **Maintenance.** Models, browsers, and Cloudflare APIs move. Mitigation: pin versions, small surface area, documented exit.
+
+## What would make us stop
+
+- Benchmark shows <70% acceptable cutouts on the 50-image set.
+- First cutout takes >30s on a mid-range phone with no acceptable fallback.
+- Licensing can't be made clean with MIT/permissive components.
+- We don't want to maintain it for at least 3 months after launch.
+
+See [../plan/go-no-go.md](../plan/go-no-go.md).
