@@ -26,8 +26,8 @@ CC0, via Wikimedia Commons.*
   with a compare slider.
 - Downloads a transparent PNG or WebP. Background colours are baked into the
   export.
-- Keeps the image on your device. There is no upload endpoint, account, cookie,
-  analytics script, or watermark.
+- Keeps the image on your device. There is no upload endpoint, account,
+  tracking cookie, analytics script, or watermark.
 - MIT licensed.
 
 ## Why browser-side
