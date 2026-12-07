@@ -1,6 +1,7 @@
 # Launch Checklist
 
-Only relevant after G1–G4 pass.
+The source is public (2026-12-07), but the product launch is still gated. Only
+mark the product sections complete after G1–G4 pass.
 
 ## Product
 
@@ -35,16 +36,16 @@ Only relevant after G1–G4 pass.
 
 ## Legal / trust
 
-- [ ] MIT LICENSE present; repo public.
-- [ ] Third-party notices complete.
-- [ ] No non-commercial/AGPL model in bundle.
-- [ ] No remove.bg outputs or scraped images in repo.
+- [x] MIT LICENSE present; repo public (2026-12-07).
+- [x] Third-party notices complete (2026-12-07).
+- [x] No non-commercial/AGPL model in bundle.
+- [x] No remove.bg outputs or scraped images in repo.
 - [ ] Name/domain trademark check.
-- [ ] Contact email or GitHub issues link.
+- [x] Contact via GitHub issues and the security policy.
 
 ## Launch
 
-- [ ] README with demo link, screenshots, benchmark summary.
+- [x] README with demo link, screenshots, benchmark summary (2026-12-07).
 - [ ] One honest Show HN post (what it is, what it isn't).
 - [ ] One relevant subreddit/community post; no spam.
 - [ ] Monitor errors + feedback for 48 hours.

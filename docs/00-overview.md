@@ -19,8 +19,9 @@ universal fallback. A server-side path is no longer required for v0.1.
 
 **State (2026-12-07):** the Phase 2 browser MVP is built, passes local
 end-to-end tests, and is live as a test deployment at
-<https://bgcut-app.pages.dev>. The 50-image blind gate and real-phone tests are
-still open; the test URL is not a launch.
+<https://bgcut-app.pages.dev>. The source is public under MIT at
+<https://github.com/wert-coder/bgcut>. The 50-image blind gate and real-phone
+tests are still open; the test URL is not a launch.
 
 | Path | Quality | Cost | Scale | Verdict |
 |---|---|---|---|---|

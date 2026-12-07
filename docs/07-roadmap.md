@@ -36,10 +36,12 @@ Gate 1a (six images) passed.
 - MIT license, app README, privacy note.
 
 **Status (2026-12-07):** built, locally tested, and deployed as an unlisted test
-URL. `npm run build` is 596 KB with no file over the Pages 25 MiB cap. Smoke
-tests pass for 1024 WebGPU, 512 WebGPU, 512 WASM, a 3000×4500 image, mobile
-emulation, invalid files, warm cache, and download. The Cloudflare URL also
-passed a fresh-profile end-to-end run. Not launched; Gate 1 is still open.
+URL. The source is public under MIT at
+<https://github.com/wert-coder/bgcut>, but the product launch is still gated.
+`npm run build` is 596 KB with no file over the Pages 25 MiB cap. Smoke tests
+pass for 1024 WebGPU, 512 WebGPU, 512 WASM, a 3000×4500 image, mobile emulation,
+invalid files, warm cache, and download. The Cloudflare URL also passed a
+fresh-profile end-to-end run. Not launched; Gate 1 is still open.
 
 **Time:** 1–2 weeks part-time.
 **Gate:** works on 3 browsers; first cutout within budget. Desktop Chromium

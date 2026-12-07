@@ -6,7 +6,7 @@ services.
 
 ## Run it
 
-Requires Node 20 or newer.
+Requires Node 20.19 or newer; Node 22 LTS is recommended.
 
 ```sh
 cd app
@@ -26,6 +26,8 @@ npm run dev        # http://127.0.0.1:5173
 
 - `?mode=fast` — force the 512 px WebGPU model (the default on mobile).
 - `?mode=cpu` — force the 512 px WASM model, for testing the universal path.
+- `?preload=1` — start the model download immediately, even on mobile, Save-Data,
+  or a slow connection.
 
 The choice is made once per session. Automatic selection: WebGPU and enough
 memory → 1024, WebGPU on a small screen → 512, no WebGPU → 512 WASM. The 1024
@@ -111,9 +113,12 @@ and `TIMEOUT` to change the per-image limit. The runner exits non-zero if any
 image fails. It never overwrites an existing `scorecard.csv`, so scores are safe
 across reruns.
 
-The 50-image set still needs to be assembled with sources and licenses; six
-spike images exist under `benchmark/spike/public/samples/` but their exact
-Unsplash URLs were not captured.
+The 50-image set still needs to be assembled with sources and licenses. Six
+Phase 1 spike images exist under `benchmark/spike/public/samples/` on the
+maintainer's machine but are not committed; their exact Unsplash URLs were not
+captured, so they cannot be republished. The committed `benchmark/manifest.json`
+is an empty starter: add licensed images with recorded provenance before running
+the full gate.
 
 ## Deploy
 

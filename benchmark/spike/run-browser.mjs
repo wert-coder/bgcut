@@ -10,8 +10,7 @@ const MODEL = process.env.MODEL || "1024";
 const OUT = path.resolve("out", `web-${MODEL}-${DEVICE}`);
 const HEADLESS = process.env.HEADLESS !== "false";
 const PROFILE =
-  process.env.PROFILE ||
-  path.join(os.tmpdir(), "bgcut-spike-chrome-profile");
+  process.env.PROFILE || path.join(os.tmpdir(), "bgcut-spike-chrome-profile");
 
 await fs.mkdir(OUT, { recursive: true });
 

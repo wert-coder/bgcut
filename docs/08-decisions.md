@@ -52,11 +52,11 @@ Format: short ADRs. Statuses: proposed / accepted / rejected / superseded.
 
 ## ADR-007 — Private repo until launch
 
-**Status:** accepted
+**Status:** superseded by ADR-015 (2026-12-07)
 **Context:** The project may be killed after Gate 1. A private repo avoids publishing a half-plan and lets us rename/reposition cheaply.
 **Decision:** Keep GitHub private until the launch checklist is done; then publish under MIT.
 **Consequences:** no early contributors/visibility; easy to flip later.
-**Alternatives:** public now (rejected: premature).
+**Alternatives:** public now (rejected at the time: premature).
 
 ## ADR-008 — Browser-first, with a capped server fallback
 
@@ -113,3 +113,11 @@ Format: short ADRs. Statuses: proposed / accepted / rejected / superseded.
 **Decision:** Let Transformers.js load the runtime from jsDelivr; remove the local 26.9 MB asset with a Vite build plugin. Pin `@huggingface/transformers` exactly so the transitive ORT version stays fixed.
 **Consequences:** the deploy is ~600 KB and fits the free plan; a second CDN is disclosed in the privacy page; jsDelivr availability is a dependency; the browser caches the runtime after first use.
 **Alternatives:** R2 (needs a card), quantize/trim the runtime (not supported), drop WASM fallback and require WebGPU (excludes users), pay for a Pages limit increase (not free).
+
+## ADR-015 — Publish the source before the product launch
+
+**Status:** accepted (2026-12-07, supersedes ADR-007)
+**Context:** The app, tests, and docs are stable enough to share. The remaining gates are real-device quality and performance, not secret implementation. Keeping the source private adds no protection now.
+**Decision:** Publish the GitHub repository under MIT while keeping the Pages deployment unindexed and unlisted. Do not call it a product launch until Gate 1 (50 images), real-phone testing, and the launch checklist pass.
+**Consequences:** earlier visibility and contributions; the test URL is reachable by anyone with the repo link but stays out of search; public docs must stay honest about open gates.
+**Alternatives:** keep private until every gate passes (slower feedback, no benefit); full product launch now (rejected: quality and phone evidence are incomplete).

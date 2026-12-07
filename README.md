@@ -1,75 +1,165 @@
-# bgcut (working title)
+# bgcut
 
-> Free, private, MIT-licensed background removal that runs in your browser. Hosted on Cloudflare at zero marginal cost.
+[![CI](https://github.com/wert-coder/bgcut/actions/workflows/ci.yml/badge.svg)](https://github.com/wert-coder/bgcut/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-c7f464.svg)](LICENSE)
 
-**Status: Phase 2 — browser MVP built, passing end-to-end tests, and live as a
-test deployment at <https://bgcut-app.pages.dev>.** The Phase 1 spike passed
-provisionally on six images; the full 50-image blind gate and real-device tests
-are still required before launch. Results:
-[`benchmark/results-2026-12-07.md`](benchmark/results-2026-12-07.md).
+Free, private background removal that runs entirely in your browser. No upload,
+no account, no watermark, no per-image cost.
 
-**Decisions so far:** private until launch · working name `bgcut` · browser-only
-for v0.1 · **$0 budget** (no paid services or benchmark credits).
+**[Try the test build](https://bgcut-app.pages.dev)** ·
+[How it works](docs/03-architecture.md) ·
+[Benchmark](benchmark/results-2026-12-07.md)
 
-## What the spike showed
+![bgcut landing page with a dropzone](docs/assets/landing.jpg)
 
-| Path | Warm inference (desktop test machine) | Quality |
-|---|---|---|
-| BiRefNet-lite 1024, WebGPU | 4.1–4.5 s | best; clean hair, fur, spokes |
-| BiRefNet-lite 512, WebGPU | 2.4–3.4 s | close on portraits/fur, weaker on spokes |
-| BiRefNet-lite 512, WASM | 5.6–6.6 s | universal fallback, same quality |
-| BiRefNet-lite 1024, WASM | OOM | do not use |
+![bgcut removing the background from a dog photo, shown with a before/after slider](docs/assets/result.jpg)
 
-The stock ONNX export can't run on WebGPU (storage-buffer limit). A graph
-rewrite of the same MIT weights fixes it; browser masks match the Node fp32
-reference within IoU 0.998 on portraits.
+*Demo photo: [Karen Arnold](https://commons.wikimedia.org/wiki/File:Dog-portrait-1367008135LpJ.jpg),
+CC0, via Wikimedia Commons.*
 
-## The plan
+## What it does
 
-1. **Default:** BiRefNet-lite 1024 on WebGPU. No upload, no per-image cost.
-2. **Fallback:** BiRefNet-lite 512 on WebGPU (mobile/fast mode) or WASM
-   (browser without WebGPU). The 1024 model is never loaded into WASM.
-3. **Hosting:** static app on Cloudflare Pages; pinned weights from the Hugging
-   Face CDN (Pages caps files at 25 MiB, and R2 needs billing setup). ONNX
-   Runtime's WASM binary is also loaded from jsDelivr for the same reason.
-4. **Server fallback:** deferred. The browser fallback removes the v0.1 need;
-   Cloudflare Images `segment` remains a Phase 4 option.
+- Removes the background from JPG, PNG, and WebP images up to 20 MB.
+- Runs BiRefNet-lite locally: 1024 px on WebGPU, 512 px on WebGPU for
+  mobile/fast mode, or 512 px on WASM when WebGPU is unavailable.
+- Previews the cutout on a checkerboard, a solid colour, or the original image
+  with a compare slider.
+- Downloads a transparent PNG or WebP. Background colours are baked into the
+  export.
+- Keeps the image on your device. There is no upload endpoint, account, cookie,
+  analytics script, or watermark.
+- MIT licensed.
 
-## Run the app
+## Why browser-side
+
+Server-side background removal costs money per image. Browser inference is the
+only path here that stays free at any volume, and it has a better privacy story:
+the photo never leaves the machine.
+
+The tradeoff is the first visit. The browser downloads a pinned model (123 MB
+for the 1024 WebGPU path, 98 MB for 512 WebGPU, or 192 MB for 512 WASM) plus
+about 27 MB of ONNX Runtime. Those files are cached by the browser. On desktop,
+the model starts loading in the background after the page is idle; phones,
+Save-Data, slow connections, and the WASM-only path wait for a tap or drag.
+
+The model revisions and SHA-256 hashes are pinned in
+[`app/src/lib/model.ts`](app/src/lib/model.ts). The weights come from the Hugging
+Face CDN and the runtime from jsDelivr because Cloudflare Pages caps a single
+file at 25 MiB.
+
+## Performance
+
+These are measured numbers, not marketing. The app runs end-to-end in Chromium
+on a desktop Apple silicon machine under Playwright; real phones and other browsers are still being tested.
+
+| Path | Default on | Measured result | Notes |
+|---|---|---|---|
+| BiRefNet-lite 1024, WebGPU | desktop | 7.5–10 s per image | Best quality; clean hair and fur |
+| BiRefNet-lite 512, WebGPU | phones, `?mode=fast` | ~4–6 s | Close on portraits and fur |
+| BiRefNet-lite 512, WASM | browsers without WebGPU | ~9–11 s under load | Universal fallback; same quality as 512 |
+| BiRefNet-lite 1024, WASM | not offered | out of memory | Never loaded into WASM |
+
+The Phase 1 spike measured 4.1–4.5 s for the 1024 model; the production app is
+currently slower under Playwright and the gap is still being investigated. The
+warm <5 s target is not consistently met yet, so it is an open gate, not a
+claim.
+
+## Run it locally
+
+Requires Node 20.19 or newer; Node 22 LTS is recommended.
 
 ```sh
 cd app
-npm install
+npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:5173, drop a JPG/PNG/WebP, and download the cutout.
-`?mode=fast` forces the 512 px WebGPU model; `?mode=cpu` forces the WASM
-fallback. Add `?preload=1` to start the model download immediately even on
-mobile or a metered connection. On desktop the model starts downloading in the
-background after the page loads, so it is often ready before the first image;
-phones, Save-Data, slow connections, and the CPU-only path wait for a tap or
-drag. Build, test, and deploy details are in [app/README.md](app/README.md).
+Open <http://127.0.0.1:5173>, drop an image, and download the cutout.
 
-## Read this first
+Useful overrides:
 
-- [app/README.md](app/README.md) — how to run, test, and deploy the app
-- [docs/00-overview.md](docs/00-overview.md) — one-page summary and verdict
-- [docs/03-architecture.md](docs/03-architecture.md) — the browser pipeline
-- [plan/go-no-go.md](plan/go-no-go.md) — the gates that decide whether we build
-- [benchmark/results-2026-12-07.md](benchmark/results-2026-12-07.md) — spike data
+- `?mode=fast` — force the 512 px WebGPU model.
+- `?mode=cpu` — force the 512 px WASM model.
+- `?preload=1` — start loading the model immediately, including on mobile or a
+  metered connection.
 
-## Repo status
+Build, test, deploy, and troubleshooting details are in
+[`app/README.md`](app/README.md).
 
-`app/` is the production browser MVP. `benchmark/spike/` is the throwaway
-quality/perf harness; it is not the product. No model weights are committed.
-The repo stays private. The Pages URL above is a test deployment, not a launch:
-the 50-image gate and launch checklist are still open.
+## Test and benchmark
+
+```sh
+cd app
+npm run build
+npm run preview   # in another terminal
+npm run smoke
+```
+
+The smoke test needs a JPG/PNG/WebP with a clear subject. Set `SAMPLE` to your
+own file. It covers the 1024 WebGPU, 512 WebGPU, and 512 WASM paths, a large
+input, mobile emulation, invalid files, warm cache, controls, and download.
+
+CI builds the app on every push and pull request. It does not run the smoke test:
+the model download and WebGPU are too heavy for a standard runner.
+
+The Gate 1 benchmark runner is `npm run bench`; see
+[`app/README.md#batch-benchmark`](app/README.md#batch-benchmark) and
+[`benchmark/README.md`](benchmark/README.md). The 50-image blind set is not
+assembled yet. Six local-only images passed provisionally; their exact sources
+were not captured, so they are not committed and cannot be republished.
+
+## Status
+
+This is a **pre-release test build**, not a public product launch.
+
+- [x] Browser MVP: inference, fallback, preview, export, mobile layout, privacy
+      page, security headers.
+- [x] Model preload policy, pinned weights, smoke suite, benchmark runner.
+- [x] Public MIT source, CI, contributor docs.
+- [ ] 50-image blind quality gate with two reviewers.
+- [ ] Real mid-range and low-end phone testing.
+- [ ] Warm 1024 result under 5 s.
+- [ ] Browser matrix: Chrome/Edge, Firefox, Safari, desktop and phone.
+- [ ] Final name/domain/trademark check and a custom domain.
+
+The Pages deployment is deliberately unindexed (`X-Robots-Tag: noindex` and a
+disallow-all `robots.txt`) until the quality and device gates pass. `bgcut` is a
+working name.
+
+## Privacy
+
+Images are decoded and processed in the page or a Web Worker. They are not sent
+to Cloudflare, Hugging Face, jsDelivr, or anyone else. The model, processor
+config, and runtime are downloaded from those hosts, so those requests reveal
+normal request metadata (IP address, user agent, time) but never image data.
+
+Read the full [privacy page](https://bgcut-app.pages.dev/privacy) or the source
+in [`app/public/privacy.html`](app/public/privacy.html).
+
+## Project docs
+
+- [`app/README.md`](app/README.md) — run, test, benchmark, deploy.
+- [`docs/00-overview.md`](docs/00-overview.md) — what this is and the verdict.
+- [`docs/03-architecture.md`](docs/03-architecture.md) — the browser pipeline.
+- [`docs/05-licensing.md`](docs/05-licensing.md) — model and code licenses.
+- [`docs/06-quality-plan.md`](docs/06-quality-plan.md) — the 50-image gate.
+- [`docs/10-launch-checklist.md`](docs/10-launch-checklist.md) — what is still
+  open before a product launch.
+- [`plan/go-no-go.md`](plan/go-no-go.md) — gate results and decision log.
+
+The `docs/` and `plan/` folders are working notes. They are public for context,
+not a promise of every roadmap item.
 
 ## License
 
-Code: [MIT](LICENSE). Model weights have their own licenses; see [docs/05-licensing.md](docs/05-licensing.md). BiRefNet is MIT.
+Code: [MIT](LICENSE). Model weights have their own licenses; the app only
+downloads them at runtime. See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
+and [`docs/05-licensing.md`](docs/05-licensing.md). BiRefNet is MIT.
 
----
+## Contributing and security
 
-Working name only. Check trademark/domain before launch.
+- [Contributing](CONTRIBUTING.md)
+- [Code of conduct](CODE_OF_CONDUCT.md)
+- [Security policy](SECURITY.md) — report vulnerabilities privately, never in a
+  public issue.
+- [Issues](https://github.com/wert-coder/bgcut/issues)

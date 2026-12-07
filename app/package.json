@@ -5,6 +5,9 @@
   "type": "module",
   "description": "Free, private background removal in the browser.",
   "license": "MIT",
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",

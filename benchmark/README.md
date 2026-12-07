@@ -4,7 +4,8 @@ This folder is for the Phase 1 quality spike. Nothing here runs in production.
 
 ## What goes here
 
-- `manifest.json` — image metadata + license + category.
+- `manifest.json` — image metadata + license + category. The committed file is
+  an empty starter; add licensed images before running.
 - `images/` — test images (gitignored if large).
 - `scorecard.csv` — human scores.
 - `out/` — model outputs (gitignored).
@@ -51,10 +52,12 @@ product, thin-structure, glass, multi-subject, and full-body.
 
 ## Assembling the 50-image set
 
-The full Gate 1 set is not assembled yet. `manifest.json` currently lists the six
-Phase 1 images. Their exact Unsplash photo pages and authors were not captured;
-recover them or replace the images before the benchmark is published. Expand to
-50 entries with a recorded source, author, and license for every image.
+The full Gate 1 set is not assembled yet. `manifest.json` is an empty starter so
+the repository never ships unlicensed or missing image files. The six Phase 1
+images exist only on the maintainer's machine; their exact Unsplash pages and
+authors were not captured, so they are not committed and cannot be republished.
+Expand the manifest to 50 entries with a recorded source, author, and license
+for every image, then run the gate.
 
 Use only images with a recorded license and source.
 

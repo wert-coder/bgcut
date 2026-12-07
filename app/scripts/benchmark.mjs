@@ -55,7 +55,10 @@ async function readManifest() {
   const parsed = JSON.parse(raw);
   const entries = parsed.images ?? parsed.samples;
   if (!Array.isArray(entries) || entries.length === 0) {
-    throw new Error("Manifest has no images. Expected an 'images' array.");
+    throw new Error(
+      "Manifest has no images. Add licensed images to benchmark/manifest.json\n" +
+        "(see benchmark/README.md), or start from benchmark/manifest.example.json.",
+    );
   }
   const root = path.dirname(MANIFEST);
   return entries.map((entry) => ({

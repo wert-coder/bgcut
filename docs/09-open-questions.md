@@ -2,7 +2,7 @@
 
 ## Answered (2026-12-07)
 
-- **Visibility:** private until launch. Flip to public at launch.
+- **Visibility:** source is public under MIT; the Pages deployment stays unindexed and unlisted until the product gates pass (ADR-015).
 - **Name:** `bgcut` is fine as a working name; final name later.
 - **Architecture:** browser-first. v0.1 is browser-only: 1024 WebGPU primary, 512 WASM fallback. The server fallback is deferred to Phase 4 (free 5k/month Images quota if ever added).
 - **Budget:** **$0**. No paid APIs, benchmark credits, domain, or Cloudflare paid plans for now.
@@ -25,7 +25,7 @@ Answer these as we go. Defaults in parentheses.
 
 7. Name: `bgcut`, `cutout`, `clearcut`, `bgone`, or something else? (default: bgcut, rename later)
 8. Custom domain now or later? (default: later; use pages.dev/workers.dev)
-9. Public repo from day one, or private until launch? (default: public, MIT)
+9. Public repo from day one, or private until launch? (answered: public source now, unindexed test build; ADR-015)
 10. Include the server fallback in v0.1, or ship browser-only first? (default: browser-only first)
 11. Batch upload? (default: no)
 12. Background templates/shadows? (default: no; solid colors only)

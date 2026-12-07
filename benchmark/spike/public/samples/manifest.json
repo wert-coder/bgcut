@@ -2,7 +2,7 @@
   "license": "Unsplash License",
   "license_url": "https://unsplash.com/license",
   "downloaded": "2026-12-07",
-  "provenance_note": "Downloaded from Unsplash for the Phase 1 spike. The exact photo pages/URLs were not captured at download time; recover or replace these before the benchmark or repo is made public. See plan/task-board.md.",
+  "provenance_note": "Downloaded from Unsplash for the Phase 1 spike. The files are not committed. The exact photo pages/URLs were not captured, so the metadata is retained for local reference only; do not republish these images.",
   "samples": [
     {
       "id": "portrait-woman",
