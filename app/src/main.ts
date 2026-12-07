@@ -51,40 +51,134 @@ let current: CurrentResult | null = null;
 let pendingFile: File | null = null;
 let busy = false;
 let background: string | null = null;
+let preloadState: "idle" | "loading" | "ready" | "failed" = "idle";
+let deviceNoteBase = "";
 
 const MAX_BYTES = 20 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 function updateDeviceNote(plan: Mode[]) {
-  deviceNote.classList.remove("good", "slow");
+  deviceNote.classList.remove("good", "slow", "loading");
 
   const requested = new URLSearchParams(location.search).get("mode");
+  let text: string;
+  let tone: "good" | "slow" | null = null;
+
   if (requested === "cpu" || requested === "wasm") {
-    deviceNote.classList.add("slow");
-    deviceNote.textContent = "CPU mode selected. Slower, but works on any browser.";
-    return;
-  }
-  if (requested === "fast") {
-    deviceNote.classList.add("good");
-    deviceNote.textContent = "Fast mode selected — the 512 px model.";
-    return;
+    tone = "slow";
+    text = "CPU mode selected. Slower, but works on any browser.";
+  } else if (requested === "fast") {
+    tone = "good";
+    text = "Fast mode selected — the 512 px model.";
+  } else {
+    switch (plan[0]) {
+      case "1024-webgpu":
+        tone = "good";
+        text = "WebGPU found — full 1024 px model, best quality.";
+        break;
+      case "512-webgpu":
+        tone = "good";
+        text = "WebGPU found — fast 512 px model for this device.";
+        break;
+      case "512-wasm":
+        tone = "slow";
+        text =
+          "No WebGPU — using the CPU fallback. It works, but it is slower and softer on fine edges.";
+        break;
+      default:
+        text = "Checking what this browser can do…";
+    }
   }
 
-  switch (plan[0]) {
-    case "1024-webgpu":
-      deviceNote.classList.add("good");
-      deviceNote.textContent = "WebGPU found — full 1024 px model, best quality.";
-      break;
-    case "512-webgpu":
-      deviceNote.classList.add("good");
-      deviceNote.textContent = "WebGPU found — fast 512 px model for this device.";
-      break;
-    case "512-wasm":
-      deviceNote.classList.add("slow");
-      deviceNote.textContent =
-        "No WebGPU — using the CPU fallback. It works, but it is slower and softer on fine edges.";
-      break;
+  deviceNote.textContent = text;
+  if (tone) deviceNote.classList.add(tone);
+  deviceNoteBase = text;
+}
+
+function setDeviceNoteSuffix(suffix: string) {
+  deviceNote.textContent = deviceNoteBase ? `${deviceNoteBase} · ${suffix}` : suffix;
+}
+
+function startPreload(plan: Mode[]) {
+  if (preloadState !== "idle") return;
+  preloadState = "loading";
+  deviceNote.classList.add("loading");
+  setDeviceNoteSuffix("Preparing model…");
+
+  getClient()
+    .prepare(plan, (failed, error, next) => {
+      console.warn(`[bgcut] preload: ${failed} failed, retrying with ${next}`, error);
+      setDeviceNoteSuffix(`Switching to ${MODELS[next].label}…`);
+    })
+    .then((mode) => {
+      preloadState = "ready";
+      deviceNote.classList.remove("loading");
+      setDeviceNoteSuffix("Model ready.");
+      console.info(`[bgcut] preloaded ${MODELS[mode].label}`);
+    })
+    .catch((error) => {
+      preloadState = "failed";
+      deviceNote.classList.remove("loading");
+      if (!busy) setDeviceNoteSuffix("Model will load when you add an image.");
+      console.warn("[bgcut] model preload failed", error);
+    });
+}
+
+function preloadOnIntent() {
+  if (preloadState !== "idle") return;
+  void getModes()
+    .then((plan) => startPreload(plan))
+    .catch(() => {});
+}
+
+/**
+ * Auto-preload only on a desktop-sized device with a usable connection. Mobile
+ * and slow/save-data connections load on intent so we do not spend 98–192 MB
+ * of someone's data before they choose an image.
+ */
+function canAutoPreload(plan: Mode[]): boolean {
+  if (plan[0].endsWith("wasm")) return false;
+
+  const connection = (
+    navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    }
+  ).connection;
+  if (connection?.saveData) return false;
+  if (connection?.effectiveType && ["slow-2g", "2g", "3g"].includes(connection.effectiveType)) {
+    return false;
   }
+
+  const ua = navigator.userAgent;
+  const iPadDesktopMode = /Macintosh/i.test(ua) && navigator.maxTouchPoints > 1;
+  const mobile = iPadDesktopMode || /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+  return !mobile;
+}
+
+function schedulePreload(plan: Mode[]) {
+  if (!canAutoPreload(plan)) return;
+
+  const start = () => {
+    if (document.visibilityState === "visible") startPreload(plan);
+    else {
+      document.addEventListener(
+        "visibilitychange",
+        () => {
+          if (document.visibilityState === "visible") startPreload(plan);
+        },
+        { once: true },
+      );
+    }
+  };
+
+  const idle = (
+    window as Window & {
+      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+    }
+  ).requestIdleCallback;
+
+  if (idle) idle(start, { timeout: 1_200 });
+  else setTimeout(start, 600);
 }
 
 async function getModes(): Promise<Mode[]> {
@@ -102,10 +196,16 @@ async function getModes(): Promise<Mode[]> {
 function getClient(): InferenceClient {
   if (!client) {
     client = new InferenceClient((status) => {
-      if (status.phase === "download") {
-        showProgress(status.message, status.progress);
-      } else {
-        showProgress(status.message);
+      if (busy) {
+        if (status.phase === "download") {
+          showProgress(status.message, status.progress);
+        } else {
+          showProgress(status.message);
+        }
+        return;
+      }
+      if (preloadState === "loading") {
+        setDeviceNoteSuffix(status.message);
       }
     });
   }
@@ -252,6 +352,12 @@ async function runInference(image: LoadedImage) {
   resultMeta.textContent = `${image.canvas.width}×${image.canvas.height} · ${(
     result.ms / 1000
   ).toFixed(1)} s · ${MODELS[result.mode].label} · ${runtime}`;
+
+  if (preloadState !== "ready") {
+    preloadState = "ready";
+    deviceNote.classList.remove("loading");
+    setDeviceNoteSuffix("Model ready.");
+  }
 
   hideProgress();
 }
@@ -402,6 +508,12 @@ dropzone.addEventListener("click", () => {
   if (!busy) fileInput.click();
 });
 
+for (const event of ["pointerenter", "pointerdown", "focus"] as const) {
+  dropzone.addEventListener(event, preloadOnIntent, { once: true });
+}
+window.addEventListener("dragenter", preloadOnIntent, { once: true });
+window.addEventListener("paste", preloadOnIntent, { once: true });
+
 dropzone.addEventListener("keydown", (event) => {
   if (event.key === "Enter" || event.key === " ") {
     event.preventDefault();
@@ -455,8 +567,11 @@ downloadPng.addEventListener("click", () => void download("png"));
 downloadWebp.addEventListener("click", () => void download("webp"));
 
 syncBusy();
-void getModes().catch((error) => {
-  console.error(error);
-  deviceNote.classList.add("slow");
-  deviceNote.textContent = "Could not inspect this browser. The CPU fallback will still work.";
-});
+void getModes()
+  .then((plan) => schedulePreload(plan))
+  .catch((error) => {
+    console.error(error);
+    deviceNote.classList.add("slow");
+    deviceNote.textContent = "Could not inspect this browser. The CPU fallback will still work.";
+    deviceNoteBase = deviceNote.textContent;
+  });

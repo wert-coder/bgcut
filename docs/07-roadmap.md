@@ -27,7 +27,7 @@ Gate 1a (six images) passed.
 **Goal:** a usable one-page tool.
 **Deliverables:**
 - Vite + TypeScript app on Cloudflare Pages (test deployment live at
-  <https://bgcut-9kk.pages.dev>).
+  <https://bgcut-app.pages.dev>).
 - Drag/drop, paste, preview, checkerboard, download.
 - Web Worker inference: 1024 WebGPU primary, 512 WebGPU fast path, 512 WASM fallback.
 - Model loader with progress + browser cache, pinned revisions and hashes.

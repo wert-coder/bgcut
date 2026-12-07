@@ -33,12 +33,26 @@ export class InferenceClient {
   private worker: Worker | null = null;
   private readyMode: Mode | null = null;
   private initWaiter: InitWaiter | null = null;
+  private preparePromise: Promise<Mode> | null = null;
   private pending = new Map<number, Pending>();
   private nextId = 1;
 
   constructor(private readonly onStatus: (status: WorkerStatus) => void) {}
 
   async prepare(
+    modes: Mode[],
+    onRetry?: (failed: Mode, error: Error, next: Mode) => void,
+  ): Promise<Mode> {
+    if (this.readyMode) return this.readyMode;
+    if (this.preparePromise) return this.preparePromise;
+
+    this.preparePromise = this.doPrepare(modes, onRetry).finally(() => {
+      this.preparePromise = null;
+    });
+    return this.preparePromise;
+  }
+
+  private async doPrepare(
     modes: Mode[],
     onRetry?: (failed: Mode, error: Error, next: Mode) => void,
   ): Promise<Mode> {

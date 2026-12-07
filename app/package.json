@@ -11,7 +11,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "smoke": "node scripts/smoke.mjs",
     "bench": "node scripts/benchmark.mjs",
-    "deploy": "npm run build && npx wrangler pages deploy dist --project-name bgcut"
+    "deploy": "npm run build && npx wrangler pages deploy dist --project-name bgcut-app"
   },
   "dependencies": {
     "@huggingface/transformers": "4.3.2"

@@ -332,6 +332,23 @@ body.dragging .tool {
   box-shadow: 0 0 0 3px rgba(176, 123, 30, 0.13);
 }
 
+.device-note.loading::before {
+  animation: device-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes device-pulse {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.72);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .device-note.loading::before {
+    animation: none;
+  }
+}
+
 /* Editor */
 
 .editor {

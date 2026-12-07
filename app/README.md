@@ -119,25 +119,30 @@ Unsplash URLs were not captured.
 
 ```sh
 npm run build
-npx wrangler pages deploy dist --project-name bgcut
+npx wrangler pages deploy dist --project-name bgcut-app
 ```
 
 The site is static: no Pages Functions, no bindings, no environment variables.
 `public/_headers` sets caching and basic security headers. `npm run deploy` does
 both build and upload; it needs a Cloudflare login with Pages access and a
-project named `bgcut` (edit the name in `package.json` if yours differs).
+project named `bgcut-app` (edit the name in `package.json` if yours differs).
 
-**Test deployment (2026-12-07):** <https://bgcut-9kk.pages.dev>. The project is
-named `bgcut`; Cloudflare assigned the `bgcut-9kk` subdomain because `bgcut` was
-already taken. A fresh-profile smoke test against this URL passed, including the
-Hugging Face model and jsDelivr runtime downloads. This is a test URL, not a
-launch; keep it unlisted until Gate 1 and the launch checklist pass. It sends
-`X-Robots-Tag: noindex` and a disallow-all `robots.txt`.
+**Test deployment (2026-12-07):** <https://bgcut-app.pages.dev>. The project is
+named `bgcut-app`; Pages project names are globally unique, which is why the
+short `bgcut` name was unavailable. A fresh-profile smoke test against this URL
+passed, including the Hugging Face model and jsDelivr runtime downloads. This is
+a test URL, not a launch; keep it unlisted until Gate 1 and the launch checklist
+pass. It sends `X-Robots-Tag: noindex` and a disallow-all `robots.txt`. A custom
+domain can be attached to the project later without changing the app.
 
 ## Known limits
 
 - First visit downloads 123 MB (1024 WebGPU), 98 MB (fast/512 WebGPU), or 192 MB
-  (512 WASM), plus the runtime. Later visits use the browser cache.
+  (512 WASM), plus the runtime. Later visits use the browser cache. On desktop,
+  the download starts in the background after the page is idle, so the model is
+  often ready before the first image; phones, Save-Data, slow connections, and
+  the WASM-only path wait for a tap or drag. Measured on a desktop Apple silicon machine under Playwright:
+  36.3 s cold to ready, 3.1 s warm to ready, then 8.1–8.2 s upload-to-result.
 - 1024 WebGPU takes roughly 4–10 s per image depending on the machine; the 512
   WASM fallback is slower.
 - Output is capped at 4096 px on the long edge.

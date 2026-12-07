@@ -42,7 +42,10 @@
 - [ ] Expand benchmark to 50 images and run the full Gate 1.
 - [ ] Real mid-range/low-end phone tests.
 - [x] Deploy to Cloudflare Pages (test) and re-run the smoke test:
-      <https://bgcut-9kk.pages.dev>.
+      <https://bgcut-app.pages.dev>.
+- [x] Preload the model after load on desktop; wait for intent on mobile,
+      Save-Data, slow networks, and the WASM-only path. Dedupe concurrent
+      `prepare()` calls and show progress in `#deviceNote`.
 
 ## Next (before launch)
 

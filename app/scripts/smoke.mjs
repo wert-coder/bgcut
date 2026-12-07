@@ -144,6 +144,7 @@ await page.setInputFiles("#file", SAMPLE);
 await waitForResult("first");
 
 const meta = await page.locator("#resultMeta").textContent();
+const finalDeviceNote = await page.locator("#deviceNote").textContent();
 const requestedMode = new URL(BASE).searchParams.get("mode");
 const expectCpu = requestedMode === "cpu" || requestedMode === "wasm" || !device.webgpu;
 const progressHidden = await page.locator("#progress").evaluate((el) => el.classList.contains("hidden"));
@@ -180,6 +181,7 @@ const alpha = await page.evaluate(() => {
 console.log("Meta:", meta);
 check(Boolean(meta && /\d+×\d+/.test(meta)), "result metadata shows dimensions and runtime");
 check(meta.includes(expectCpu ? "CPU" : "WebGPU"), "result reports the expected runtime");
+check(Boolean(finalDeviceNote?.includes("Model ready")), "device note reports the model is ready");
 check(progressHidden, "progress panel is hidden after inference");
 check(errorHidden, "the invalid-file error is cleared after a valid image");
 check(downloadEnabled, "download is enabled after inference");
@@ -253,6 +255,7 @@ const summary = {
   deviceNote: device.note,
   meta,
   warmMeta,
+  finalDeviceNote,
   timings,
   invalidFileError,
   alpha,

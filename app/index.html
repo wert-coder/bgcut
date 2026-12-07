@@ -16,6 +16,13 @@
     />
     <meta property="og:type" content="website" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- The model and runtime are fetched on first use. Warm the connections
+         while the page paints so the download starts sooner. -->
+    <link rel="preconnect" href="https://huggingface.co" crossorigin />
+    <link rel="preconnect" href="https://us.aws.cdn.hf.co" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="dns-prefetch" href="https://huggingface.co" />
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   </head>
   <body>
     <a class="skip-link" href="#tool">Skip to the tool</a>
@@ -179,7 +186,10 @@
           <p>
             The browser downloads a 123 MB model (98 MB in fast mode, 192 MB for
             the CPU fallback) plus a 27 MB ONNX Runtime, then compiles it for your
-            GPU. After that, the files are cached and each image takes a few
+            GPU. On a desktop, the download starts in the background shortly
+            after the page loads, so it may already be ready when you pick a
+            photo. On a phone or a metered connection it waits until you tap the
+            tool. After that, the files are cached and each image takes a few
             seconds.
           </p>
         </details>

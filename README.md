@@ -3,7 +3,7 @@
 > Free, private, MIT-licensed background removal that runs in your browser. Hosted on Cloudflare at zero marginal cost.
 
 **Status: Phase 2 — browser MVP built, passing end-to-end tests, and live as a
-test deployment at <https://bgcut-9kk.pages.dev>.** The Phase 1 spike passed
+test deployment at <https://bgcut-app.pages.dev>.** The Phase 1 spike passed
 provisionally on six images; the full 50-image blind gate and real-device tests
 are still required before launch. Results:
 [`benchmark/results-2026-12-07.md`](benchmark/results-2026-12-07.md).
@@ -45,7 +45,10 @@ npm run dev
 
 Open http://127.0.0.1:5173, drop a JPG/PNG/WebP, and download the cutout.
 `?mode=fast` forces the 512 px WebGPU model; `?mode=cpu` forces the WASM
-fallback. Build, test, and deploy details are in [app/README.md](app/README.md).
+fallback. On desktop the model starts downloading in the background after the
+page loads, so it is often ready before the first image; phones, Save-Data,
+slow connections, and the CPU-only path wait for a tap or drag. Build, test, and
+deploy details are in [app/README.md](app/README.md).
 
 ## Read this first
 
