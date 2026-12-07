@@ -27,10 +27,10 @@ Store in `benchmark/images/` (gitignored if large) + `benchmark/manifest.json` w
 
 1. **BiRefNet-lite FP16 ONNX** (browser default).
 2. **BiRefNet full** via Cloudflare Images `segment` (server reference).
-3. **remove.bg** (paid credits or free low-res preview).
+3. **remove.bg** (free low-res preview, manual; no paid credits).
 4. Optional: U2Net / IS-Net as sanity baselines.
 
-If remove.bg credits are too expensive, use their free preview at the same resolution and mark the comparison "low-res only"; don't overclaim.
+We have a **$0 budget**. Use remove.bg's free preview at the same resolution, mark the comparison `reference=low-res`, and don't overclaim. Use Cloudflare Images `segment` or local full BiRefNet as the high-resolution reference.
 
 ## Method
 

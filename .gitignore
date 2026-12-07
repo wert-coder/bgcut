@@ -23,6 +23,9 @@ benchmark/images/*
 !benchmark/images/.gitkeep
 benchmark/out/*
 !benchmark/out/.gitkeep
+benchmark/spike/out/*
+!benchmark/spike/out/.gitkeep
+benchmark/spike/public/samples/*.jpg
 
 # Local notes
 *.local.md

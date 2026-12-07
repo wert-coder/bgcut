@@ -1,0 +1,56 @@
+{
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license",
+  "downloaded": "2026-12-07",
+  "provenance_note": "Downloaded from Unsplash for the Phase 1 spike. The exact photo pages/URLs were not captured at download time; recover or replace these before the benchmark or repo is made public. See plan/task-board.md.",
+  "samples": [
+    {
+      "id": "portrait-woman",
+      "file": "portrait-woman.jpg",
+      "width": 1024,
+      "height": 1534,
+      "category": "hair-straight",
+      "description": "Woman with long brown hair, striped shirt, outdoors at sunset"
+    },
+    {
+      "id": "portrait-man",
+      "file": "portrait-man.jpg",
+      "width": 1024,
+      "height": 1536,
+      "category": "hair-straight",
+      "description": "Man with dark hair, grey sweater and collared shirt"
+    },
+    {
+      "id": "dog-1",
+      "file": "dog-1.jpg",
+      "width": 1024,
+      "height": 1365,
+      "category": "fur",
+      "description": "Black pug in a grey knit sweater"
+    },
+    {
+      "id": "dog-2",
+      "file": "dog-2.jpg",
+      "width": 1024,
+      "height": 1280,
+      "category": "fur",
+      "description": "French bulldog in a yellow Champion hoodie, looking over its shoulder"
+    },
+    {
+      "id": "headphones",
+      "file": "headphones.jpg",
+      "width": 1024,
+      "height": 683,
+      "category": "product",
+      "description": "Black over-ear headphones on a plain background"
+    },
+    {
+      "id": "bicycle",
+      "file": "bicycle.jpg",
+      "width": 1024,
+      "height": 683,
+      "category": "thin-structure",
+      "description": "Silver fixed-gear bicycle, side view, spokes visible"
+    }
+  ]
+}

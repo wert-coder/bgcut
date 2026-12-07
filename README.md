@@ -2,28 +2,47 @@
 
 > Free, private, MIT-licensed background removal that runs in your browser. Hosted on Cloudflare at zero marginal cost.
 
-**Status: planning / pre-code.** Nothing is built yet. This repo exists to decide *whether* to build it, and if so, how.
+**Status: Phase 2 — browser MVP in progress.** The Phase 1 spike passed
+provisionally on six images; the full 50-image blind gate is still required
+before launch. Results:
+[`benchmark/results-2026-12-07.md`](benchmark/results-2026-12-07.md).
 
-## The bet
+**Decisions so far:** private until launch · working name `bgcut` · browser-only
+for v0.1 · **$0 budget** (no paid services or benchmark credits).
 
-remove.bg-class cutouts are now possible with open models — specifically **BiRefNet** (MIT). The expensive part is inference. Cloudflare's free tier can't run a 973 MB segmentation model for an unlimited public audience, but a user's browser can.
+## What the spike showed
 
-So the plan is:
+| Path | Warm inference (desktop test machine) | Quality |
+|---|---|---|
+| BiRefNet-lite 1024, WebGPU | 4.1–4.5 s | best; clean hair, fur, spokes |
+| BiRefNet-lite 512, WebGPU | 2.4–3.4 s | close on portraits/fur, weaker on spokes |
+| BiRefNet-lite 512, WASM | 5.6–6.6 s | universal fallback, same quality |
+| BiRefNet-lite 1024, WASM | OOM | do not use |
 
-1. **Default:** run BiRefNet-lite in the browser (WebGPU, WASM fallback). No upload, no per-image cost, no server quota.
-2. **Fallback:** use Cloudflare Images' managed `segment=foreground` (also BiRefNet) for devices that can't run the model, capped at the free 5,000 transformations/month.
-3. **Hosting:** Cloudflare Pages/Workers for the site, R2 for model weights. $0/month at hobby scale.
+The stock ONNX export can't run on WebGPU (storage-buffer limit). A graph
+rewrite of the same MIT weights fixes it; browser masks match the Node fp32
+reference within IoU 0.998 on portraits.
+
+## The plan
+
+1. **Default:** BiRefNet-lite 1024 on WebGPU. No upload, no per-image cost.
+2. **Fallback:** BiRefNet-lite 512 on WASM. Works without a GPU or a server.
+3. **Hosting:** static app on Cloudflare Pages; pinned weights from the Hugging
+   Face CDN (Pages caps files at 25 MiB, and R2 needs billing setup).
+4. **Server fallback:** deferred. The browser fallback removes the v0.1 need;
+   Cloudflare Images `segment` remains a Phase 4 option.
 
 ## Read this first
 
 - [docs/00-overview.md](docs/00-overview.md) — one-page summary and verdict
-- [docs/02-feasibility.md](docs/02-feasibility.md) — what Cloudflare can and can't do for free
+- [docs/03-architecture.md](docs/03-architecture.md) — the browser pipeline
 - [plan/go-no-go.md](plan/go-no-go.md) — the gates that decide whether we build
-- [docs/09-open-questions.md](docs/09-open-questions.md) — what we need to answer first
+- [benchmark/results-2026-12-07.md](benchmark/results-2026-12-07.md) — spike data
 
-## Not built yet
+## Repo status
 
-No app code. No model weights. No deployment. The repo is docs + benchmark plan only.
+`app/` is the production browser MVP. `benchmark/spike/` is the throwaway
+quality/perf harness; it is not the product. No model weights are committed.
 
 ## License
 

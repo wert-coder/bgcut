@@ -11,6 +11,19 @@ The project is allowed to die cheaply. These gates decide.
 
 **No-go if:** you want a guaranteed remove.bg clone, an API business, or unlimited free server GPU.
 
+## Gate 1a — Early spike (2026-12-07)
+
+Six images, one reviewer, desktop only. See
+[`benchmark/results-2026-12-07.md`](../benchmark/results-2026-12-07.md).
+
+- [x] Browser inference works on WebGPU (1024) and WASM (512).
+- [x] No catastrophic failures; all six acceptable, five scored 4–5.
+- [x] Warm desktop inference 4.1–4.5 s (1024 WebGPU).
+- [x] Universal fallback: 512 WASM, 5.6–6.6 s on the test machine.
+- [ ] Full 50-image blind gate (below) — still required before launch.
+
+**Result: provisional pass.** Enough to start Phase 2; not enough to launch.
+
 ## Gate 1 — Quality (after Phase 1)
 
 - [ ] 50-image set scored by 2 reviewers, blind.
@@ -19,6 +32,8 @@ The project is allowed to die cheaply. These gates decide.
 - [ ] Catastrophic (1) ≤ 1/50.
 - [ ] Hair/fur subset acceptable ≥ 80%.
 - [ ] Failure gallery reviewed; no fixable dealbreaker.
+
+**Note:** the remove.bg reference may be low-res (free preview) because the budget is $0. Use Cloudflare Images `segment` or local full BiRefNet for the high-res comparison, and don't overclaim parity on fine edges.
 
 **Go if:** all pass. **Marginal if:** 75–89% acceptable; narrow the promise or make server-side the default within quota. **No-go if:** < 75% or ≥ 2 catastrophic.
 
@@ -65,3 +80,7 @@ The project is allowed to die cheaply. These gates decide.
 | Date | Gate | Result | Notes |
 |---|---|---|---|
 | 2026-12-07 | 0 | pending | plan created |
+| 2026-12-07 | 1a (6 images) | provisional pass | 6/6 acceptable, 4–5/5; 1024 WebGPU 4.1–4.5 s; 512 WASM 5.6–6.6 s; no catastrophes |
+| 2026-12-07 | 2 (desktop) | provisional pass | warm 4.1–4.5 s; 123 MB download ~72 s; 1024 WASM OOM; mobile untested |
+| 2026-12-07 | 1 (full 50) | pending | needs 50 images, 2 blind reviewers, real phones |
+| 2026-12-07 | 3 | pending | server fallback deferred; browser path works without it |

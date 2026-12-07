@@ -1,6 +1,16 @@
 # Open Questions
 
-Answer these before Phase 1. Defaults in parentheses.
+## Answered (2026-12-07)
+
+- **Visibility:** private until launch. Flip to public at launch.
+- **Name:** `bgcut` is fine as a working name; final name later.
+- **Architecture:** browser-first. v0.1 is browser-only: 1024 WebGPU primary, 512 WASM fallback. The server fallback is deferred to Phase 4 (free 5k/month Images quota if ever added).
+- **Budget:** **$0**. No paid APIs, benchmark credits, domain, or Cloudflare paid plans for now.
+- **Next step:** start Phase 1 — the quality spike — before building the production app.
+
+## Still open
+
+Answer these as we go. Defaults in parentheses.
 
 ## Product
 

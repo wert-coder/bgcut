@@ -26,6 +26,7 @@
 - Drag/drop, file picker, clipboard paste.
 - JPG/PNG/WebP input, max 20 MB / 4096 px (downscale larger).
 - Browser inference with BiRefNet-lite.
+- Optional server fallback (Cloudflare Images `segment`) for low-power devices or HD, behind an honest quota. Only if Gate 3 passes.
 - Checkerboard preview + background color picker.
 - Compare original/cutout slider.
 - Download transparent PNG or WebP.

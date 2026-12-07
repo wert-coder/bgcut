@@ -5,15 +5,15 @@
 ```mermaid
 flowchart LR
   U[User] -->|drop image| UI[Static app<br/>Cloudflare Pages]
-  UI -->|load model once| R2[(R2<br/>BiRefNet ONNX)]
+  UI -->|first use| HF[(Hugging Face CDN<br/>BiRefNet ONNX)]
   UI --> W[Web Worker]
-  W -->|WebGPU / WASM| ORT[onnxruntime-web]
+  W -->|WebGPU 1024 / WASM 512| ORT[onnxruntime-web]
   ORT --> M[Mask]
   M --> C[Canvas composite]
   C --> D[Download PNG/WebP]
 ```
 
-Optional fallback:
+Optional future fallback (not in v0.1):
 
 ```mermaid
 flowchart LR
@@ -33,13 +33,13 @@ flowchart LR
 
 | Layer | Choice | Why |
 |---|---|---|
-| Site | Astro + React islands (or Svelte) | static output, small JS, easy islands |
-| Styling | Tailwind CSS | speed |
-| Inference | onnxruntime-web (or Transformers.js) | WebGPU + WASM fallback, mature |
-| Worker | Web Worker | keep UI at 60fps |
-| Model | BiRefNet-lite ONNX, FP16 primary | MIT, best open quality/size tradeoff |
-| Weights hosting | Cloudflare R2 + custom domain | free egress, no 25 MiB Pages cap |
-| Server fallback | Worker + Images binding | no GPU ops, free 5k/month |
+| Site | Vite + vanilla TypeScript | smallest surface; the spike already proved it; no framework tax |
+| Styling | plain CSS | one page; no Tailwind build step needed |
+| Inference | Transformers.js + onnxruntime-web | WebGPU + WASM, progress callbacks, cache |
+| Worker | module Web Worker | keep UI at 60fps during 4s inference |
+| Model | BiRefNet-lite 1024 (WebGPU) / 512 (WASM) | MIT, proven in the spike |
+| Weights hosting | Hugging Face CDN, pinned revision | $0, no card; Pages has a 25 MiB/file cap |
+| Server fallback | deferred to Phase 4 | browser 512 fallback covers CPU-only devices |
 | Analytics | Cloudflare Web Analytics (optional) | privacy-friendly, free |
 | Tests | Vitest + Playwright | unit + e2e |
 
@@ -47,25 +47,42 @@ Framework is a detail. If we want the absolute smallest surface, Vite + vanilla 
 
 ## Browser pipeline
 
-1. **Input:** File/Blob → `createImageBitmap` (respect EXIF orientation; cap max dimension at 2048 for output, 1024 for inference).
-2. **Preprocess:** letterbox to model input (e.g., 1024×1024), normalize, CHW tensor.
-3. **Inference:** Web Worker, `onnxruntime-web` with `webgpu` EP; fallback `wasm` (SIMD, threads if available).
-4. **Postprocess:** sigmoid/soft mask → resize to original dimensions → optional feather/guided filter → alpha.
-5. **Composite:** canvas: original RGB + alpha; preview on checkerboard; export PNG/WebP.
-6. **Cache:** model in Cache API/IndexedDB; versioned by SHA-256. Show download progress from `Content-Length`.
+1. **Input:** File/Blob → `createImageBitmap` with EXIF orientation; cap the
+   long edge at 4096 px for output. Reject SVG.
+2. **Preprocess:** draw to a canvas and hand raw RGBA to the worker. The
+   Transformers.js processor resizes to 1024×1024 (WebGPU) or 512×512 (WASM)
+   and normalizes to CHW.
+3. **Inference:** Web Worker, `onnxruntime-web` with `webgpu` EP; if WebGPU is
+   missing, load the 512 fp32 model with `wasm`. Never load 1024 into WASM.
+4. **Postprocess:** sigmoid → 8-bit mask → resize to the original dimensions.
+5. **Composite:** canvas: original RGB + alpha; preview on checkerboard; export
+   PNG/WebP. Composite/download at full resolution, not the preview size.
+6. **Cache:** Transformers.js caches model files in the browser (Cache API).
+   Show download progress from the progress callback; pin model revisions.
 
 ### Model variants
 
-| Variant | Size | Use |
-|---|---|---|
-| BiRefNet-lite FP16 ONNX | ~115 MB | default desktop |
-| BiRefNet-lite quantized | ~50–70 MB (verify) | low-bandwidth / mobile |
-| BiRefNet 512 | smaller | low-end fallback |
-| Full BiRefNet | ~973 MB | server-side only (Images) |
+Choose once per session, at first image:
 
-Pin the exact model revision and checksum in `app/src/model.ts`. Include the license file next to the weights. Do not commit weights to git.
+| Condition | Model | Runtime | Warm inference (desktop test machine) |
+|---|---|---|---|
+| WebGPU available | BiRefNet-lite 1024, fp16 weights | WebGPU | 4.1–4.5 s |
+| WebGPU available, low memory / mobile | BiRefNet-lite 512, fp16 weights | WebGPU | 2.4–3.4 s |
+| No WebGPU | BiRefNet-lite 512, fp32 weights | WASM | 5.6–6.6 s |
+| Never | BiRefNet-lite 1024 | WASM | OOM (`bad_alloc`) |
 
-## Server fallback
+Pin the model revisions and record checksums in `app/src/model.ts`:
+
+- `wonfy/BiRefNet_lite-ONNX-webgpu` @ `c40eaa22fb1af9edcf75c7b79d25ed8a8e901140`
+- `shozebDev/birefnet-lite-512-onnx` @ `a1ef059c89d8982b4b5f801915024d8e2d55ea87`
+
+Do not commit weights to git. Include the MIT license texts in the app credits.
+
+## Server fallback (deferred)
+
+Not part of v0.1. The browser 512/WASM path works on CPU-only browsers, so a
+server fallback is an optimization, not a requirement. Keep the design below for
+Phase 4 if real-device testing shows a gap.
 
 Worker endpoint: `POST /api/remove`
 
@@ -84,10 +101,10 @@ UX: only show the server option when browser inference is unavailable, or behind
 | Metric | Budget |
 |---|---|
 | Initial HTML+CSS+JS (gz) | < 150 KB |
-| Model download (first visit) | ≤ 115 MB FP16; show progress |
+| Model download (first visit) | 123 MB (WebGPU) / 192 MB (WASM 512); show progress |
 | Time to first cutout, desktop | < 10 s cold, < 5 s warm |
-| Time to first cutout, phone | < 30 s or fallback |
-| Server fallback p50 | < 3 s |
+| Time to first cutout, phone | < 30 s or 512 fallback |
+| Server fallback p50 | n/a (deferred) |
 | Memory peak (desktop) | < 2 GB |
 | Lighthouse performance | ≥ 90 on landing page |
 
@@ -105,12 +122,12 @@ UX: only show the server option when browser inference is unavailable, or behind
 
 | Failure | Response |
 |---|---|
-| WebGPU unavailable | WASM fallback; warn on speed |
-| Model fetch fails | retry + server fallback link |
-| OOM on mobile | downscale to 512; suggest server fallback |
-| Server quota exhausted | hide fallback; browser-only message |
+| WebGPU unavailable | 512 WASM fallback; warn on speed |
+| WebGPU device lost / OOM | retry once at 512 WebGPU, then 512 WASM |
+| Model fetch fails | retry with backoff; clear error + retry button |
+| OOM on mobile | 512 WebGPU or 512 WASM; never 1024 WASM |
 | Unsupported format | clear error + accepted formats |
-| Huge image | downscale; explain output cap |
+| Huge image | downscale to 4096 px long edge; explain output cap |
 
 ## Repo layout (target)
 

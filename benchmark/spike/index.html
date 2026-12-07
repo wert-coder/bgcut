@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>bgcut — Phase 1 spike</title>
+    <meta name="description" content="Throwaway quality/performance spike for a free, browser-side background remover." />
+  </head>
+  <body>
+    <main>
+      <header>
+        <span class="badge">Phase 1 · throwaway spike</span>
+        <h1>Cut the background.<br /><em>Keep the pixels.</em></h1>
+        <p class="lede">
+          BiRefNet-lite runs locally in this tab. No upload, no server, no account. This page exists only to
+          judge quality and speed before we build the real thing.
+        </p>
+      </header>
+
+      <section class="panel">
+        <div class="dropzone" id="dropzone">
+          <strong>Drop an image here</strong>
+          <span>or click to choose · JPG, PNG, WebP</span>
+          <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+        </div>
+
+        <div class="row" id="samples"></div>
+
+        <div class="status" id="status">Pick a sample to start. The first run downloads ~123 MB (WebGPU) or ~192 MB (WASM fallback).</div>
+
+        <div class="stage">
+          <div class="canvas-wrap plain">
+            <span class="canvas-label">Original</span>
+            <canvas id="original"></canvas>
+            <div class="placeholder" id="original-placeholder">No image yet</div>
+          </div>
+          <div class="canvas-wrap">
+            <span class="canvas-label">Cutout</span>
+            <canvas id="output"></canvas>
+            <div class="placeholder" id="output-placeholder">No cutout yet</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <button class="primary" id="download" disabled>Download PNG</button>
+        </div>
+
+        <div class="meta" id="meta"></div>
+      </section>
+
+      <footer>
+        Model:
+        <a href="https://huggingface.co/wonfy/BiRefNet_lite-ONNX-webgpu" target="_blank" rel="noreferrer">BiRefNet-lite 1024 (WebGPU graph rewrite)</a>
+        and
+        <a href="https://huggingface.co/shozebDev/birefnet-lite-512-onnx" target="_blank" rel="noreferrer">512 (WASM fallback)</a>
+        (MIT). Runtime: Transformers.js / ONNX Runtime Web. This is a benchmark, not the product.
+      </footer>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "name": "bgcut-spike",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Throwaway Phase 1 quality/performance spike for bgcut",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "bench": "node bench-node.mjs",
+    "bench:512": "SIZE=512 MODEL=./models/model_512_fp32.onnx OUT_DIR=./out/node-512 node bench-node.mjs",
+    "bench:browser": "node run-browser.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.1"
+  },
+  "allowScripts": {
+    "onnxruntime-node@1.30.0": true
+  }
+}

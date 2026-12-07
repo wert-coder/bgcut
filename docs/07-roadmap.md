@@ -7,29 +7,30 @@
 **Time:** 1–2 days.
 **Exit:** you answer the questions in [09-open-questions.md](09-open-questions.md) and accept the gates.
 
-## Phase 1 — Quality spike (the important one)
+## Phase 1 — Quality spike (provisional pass, 2026-12-07)
 
 **Goal:** answer "is it good enough?" with real images, not vibes.
 **Deliverables:**
-- 50-image licensed test set + manifest.
-- Script/page to run BiRefNet-lite ONNX on them.
-- remove.bg comparison (paid or low-res preview).
-- Filled scorecard + failure gallery.
-- Written verdict.
+- 50-image licensed test set + manifest (6 done; expand to 50).
+- Script/page to run BiRefNet-lite ONNX on them (done).
+- remove.bg comparison (free low-res preview; no paid credits) (not done).
+- Filled scorecard + failure gallery (early six-image scorecard done).
+- Written verdict (done: provisional pass).
 
 **Time:** 2–4 days.
-**Gate:** G1 in [../plan/go-no-go.md](../plan/go-no-go.md).
+**Gate:** G1 in [../plan/go-no-go.md](../plan/go-no-go.md). Full gate still open;
+Gate 1a (six images) passed.
 **If fail:** stop. Publish the benchmark if useful.
 
 ## Phase 2 — Browser MVP
 
 **Goal:** a usable one-page tool.
 **Deliverables:**
-- Astro/Vite app on Cloudflare Pages.
+- Vite + TypeScript app on Cloudflare Pages.
 - Drag/drop, paste, preview, checkerboard, download.
-- Web Worker inference, WebGPU/WASM fallback.
-- Model loader with progress + cache.
-- Error states.
+- Web Worker inference: 1024 WebGPU primary, 512 WASM fallback.
+- Model loader with progress + browser cache, pinned revisions.
+- Error states, mobile layout, privacy copy.
 - MIT license, README, privacy note.
 
 **Time:** 1–2 weeks part-time.
@@ -48,9 +49,10 @@
 
 **Time:** 1 week.
 
-## Phase 4 — Server fallback (optional)
+## Phase 4 — Server fallback (optional, deferred)
 
-**Goal:** help low-power devices and offer HD, without blowing the free quota.
+**Goal:** help very old devices and offer HD, without blowing the free quota.
+**Status:** not needed for v0.1; the 512 WASM path covers CPU-only browsers.
 **Deliverables:**
 - Worker + Images binding + Turnstile.
 - Per-IP rate limit + global monthly budget.

@@ -52,7 +52,7 @@ Options, in order:
 ## Hidden costs
 
 - **Time:** 3–5 weeks part-time for MVP + polish; ongoing maintenance.
-- **Benchmark:** remove.bg credits or paid previews for a fair comparison (~$10–30). Free previews are low-res; note the limitation.
+- **Benchmark:** $0 budget. Use remove.bg's free low-res preview manually, Cloudflare Images' free tier as a full-BiRefNet reference, and local inference. No paid credits; note the low-res limitation.
 - **Design:** logo/domain if polished; can launch plain.
 - **Support:** issues, abuse reports, model updates.
 
