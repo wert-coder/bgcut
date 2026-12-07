@@ -5,7 +5,8 @@ mark the product sections complete after G1–G4 pass.
 
 ## Product
 
-- [ ] Final name, domain, favicon, OG image.
+- [x] OG image and link-preview metadata for the test URL (2026-12-07).
+- [ ] Final name, domain, favicon.
 - [ ] Landing page explains: free, private, no signup, browser-side.
 - [ ] Drag/drop, paste, file picker all work.
 - [ ] Checkerboard, background color, compare slider.

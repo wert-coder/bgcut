@@ -28,6 +28,9 @@ const progressBar = $<HTMLDivElement>("progressBar");
 const progressNote = $<HTMLParagraphElement>("progressNote");
 const errorBox = $<HTMLDivElement>("error");
 const errorText = $<HTMLParagraphElement>("errorText");
+const reloadNotice = $<HTMLDivElement>("reloadNotice");
+const reloadText = $<HTMLParagraphElement>("reloadText");
+const dismissReload = $<HTMLButtonElement>("dismissReload");
 const retryButton = $<HTMLButtonElement>("retry");
 const resetButton = $<HTMLButtonElement>("reset");
 const downloadPng = $<HTMLButtonElement>("downloadPng");
@@ -56,6 +59,58 @@ let deviceNoteBase = "";
 
 const MAX_BYTES = 20 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+/**
+ * A tab killed during model loading reloads as a fresh page, so the UI cannot
+ * report it. Leave a marker that survives the reload and clear it only when the
+ * load finishes or fails in a handled way.
+ */
+const LOAD_MARKER = "bgcut:model-load";
+
+type LoadMarker = { at: number; mode: Mode };
+
+function markModelLoad(mode: Mode) {
+  try {
+    sessionStorage.setItem(LOAD_MARKER, JSON.stringify({ at: Date.now(), mode }));
+  } catch {
+    // Storage can be unavailable in private mode; the notice is best-effort.
+  }
+}
+
+function clearModelLoad() {
+  try {
+    sessionStorage.removeItem(LOAD_MARKER);
+  } catch {
+    // Ignore.
+  }
+}
+
+function takeInterruptedLoad(): LoadMarker | null {
+  try {
+    const raw = sessionStorage.getItem(LOAD_MARKER);
+    if (!raw) return null;
+    sessionStorage.removeItem(LOAD_MARKER);
+
+    const parsed = JSON.parse(raw) as Partial<LoadMarker>;
+    if (typeof parsed.at !== "number" || typeof parsed.mode !== "string") return null;
+    if (!Object.prototype.hasOwnProperty.call(MODELS, parsed.mode)) return null;
+    if (Date.now() - parsed.at > 5 * 60_000) return null;
+    return { at: parsed.at, mode: parsed.mode as Mode };
+  } catch {
+    return null;
+  }
+}
+
+function showInterruptedLoadNotice() {
+  const marker = takeInterruptedLoad();
+  if (!marker) return;
+
+  reloadText.textContent =
+    `The browser reloaded while preparing the ${MODELS[marker.mode].label}. ` +
+    "On phones this usually means the page ran low on memory. Try again, close other tabs, " +
+    "and use a smaller image. If it keeps happening, reload with ?mode=fast.";
+  reloadNotice.classList.remove("hidden");
+}
 
 function updateDeviceNote(plan: Mode[]) {
   deviceNote.classList.remove("good", "slow", "loading");
@@ -102,22 +157,26 @@ function setDeviceNoteSuffix(suffix: string) {
 function startPreload(plan: Mode[]) {
   if (preloadState !== "idle") return;
   preloadState = "loading";
+  markModelLoad(plan[0]);
   deviceNote.classList.add("loading");
   setDeviceNoteSuffix("Preparing model…");
 
   getClient()
     .prepare(plan, (failed, error, next) => {
       console.warn(`[bgcut] preload: ${failed} failed, retrying with ${next}`, error);
+      markModelLoad(next);
       setDeviceNoteSuffix(`Switching to ${MODELS[next].label}…`);
     })
     .then((mode) => {
       preloadState = "ready";
+      clearModelLoad();
       deviceNote.classList.remove("loading");
       setDeviceNoteSuffix("Model ready.");
       console.info(`[bgcut] preloaded ${MODELS[mode].label}`);
     })
     .catch((error) => {
       preloadState = "failed";
+      clearModelLoad();
       deviceNote.classList.remove("loading");
       if (!busy) setDeviceNoteSuffix("Model will load when you add an image.");
       console.warn("[bgcut] model preload failed", error);
@@ -133,8 +192,9 @@ function preloadOnIntent() {
 
 /**
  * Auto-preload only on a desktop-sized device with a usable connection. Mobile
- * and slow/save-data connections load on intent so we do not spend 98–192 MB
- * of someone's data before they choose an image.
+ * and slow/save-data connections wait until a photo is chosen so we do not spend
+ * 98–192 MB of someone's data — or start a download while the phone's file picker
+ * is open — before they pick an image.
  */
 function canAutoPreload(plan: Mode[]): boolean {
   if (plan[0].endsWith("wasm")) return false;
@@ -331,36 +391,42 @@ async function runInference(image: LoadedImage) {
   showProgress("Preparing the model…");
 
   const plan = await getModes();
-  const result = await getClient().run(image.imageData, plan, (failed, error, next) => {
-    console.warn(`[bgcut] ${failed} failed, retrying with ${next}`, error);
-    showProgress(
-      `Switching to ${MODELS[next].label}…`,
-      undefined,
-      "The first model could not run here. The fallback is smaller and slower, but still runs on your device.",
+  markModelLoad(plan[0]);
+  try {
+    const result = await getClient().run(image.imageData, plan, (failed, error, next) => {
+      console.warn(`[bgcut] ${failed} failed, retrying with ${next}`, error);
+      markModelLoad(next);
+      showProgress(
+        `Switching to ${MODELS[next].label}…`,
+        undefined,
+        "The first model could not run here. The fallback is smaller and slower, but still runs on your device.",
+      );
+    });
+
+    const cutout = composeCutout(image.canvas, result.mask, result.width, result.height);
+    cutoutCanvas.width = cutout.width;
+    cutoutCanvas.height = cutout.height;
+    cutoutCanvas.getContext("2d")?.drawImage(cutout, 0, 0);
+
+    current = { image, cutout, mode: result.mode, ms: result.ms };
+    const runtime = result.mode.endsWith("wasm") ? "CPU" : "WebGPU";
+    console.info(
+      `[bgcut] ${MODELS[result.mode].label}: preprocess ${result.preprocessMs} ms, model ${result.modelMs} ms, total ${result.ms} ms`,
     );
-  });
+    resultMeta.textContent = `${image.canvas.width}×${image.canvas.height} · ${(
+      result.ms / 1000
+    ).toFixed(1)} s · ${MODELS[result.mode].label} · ${runtime}`;
 
-  const cutout = composeCutout(image.canvas, result.mask, result.width, result.height);
-  cutoutCanvas.width = cutout.width;
-  cutoutCanvas.height = cutout.height;
-  cutoutCanvas.getContext("2d")?.drawImage(cutout, 0, 0);
+    if (preloadState !== "ready") {
+      preloadState = "ready";
+      deviceNote.classList.remove("loading");
+      setDeviceNoteSuffix("Model ready.");
+    }
 
-  current = { image, cutout, mode: result.mode, ms: result.ms };
-  const runtime = result.mode.endsWith("wasm") ? "CPU" : "WebGPU";
-  console.info(
-    `[bgcut] ${MODELS[result.mode].label}: preprocess ${result.preprocessMs} ms, model ${result.modelMs} ms, total ${result.ms} ms`,
-  );
-  resultMeta.textContent = `${image.canvas.width}×${image.canvas.height} · ${(
-    result.ms / 1000
-  ).toFixed(1)} s · ${MODELS[result.mode].label} · ${runtime}`;
-
-  if (preloadState !== "ready") {
-    preloadState = "ready";
-    deviceNote.classList.remove("loading");
-    setDeviceNoteSuffix("Model ready.");
+    hideProgress();
+  } finally {
+    clearModelLoad();
   }
-
-  hideProgress();
 }
 
 async function handleFile(file: File) {
@@ -509,9 +575,20 @@ dropzone.addEventListener("click", () => {
   if (!busy) fileInput.click();
 });
 
-for (const event of ["pointerenter", "pointerdown", "focus"] as const) {
-  dropzone.addEventListener(event, preloadOnIntent, { once: true });
-}
+// A touch that opens the file picker must not start the download: phones may
+// discard a tab fetching 98–192 MB in the background, then reload it when the
+// picker closes and lose the selected photo. Preload early only for a mouse,
+// trackpad, or keyboard focus; touch sessions start in handleFile().
+const finePointer = window.matchMedia("(pointer: fine)");
+
+dropzone.addEventListener("pointerenter", (event) => {
+  if (finePointer.matches && event.pointerType !== "touch") preloadOnIntent();
+});
+
+dropzone.addEventListener("focus", () => {
+  if (finePointer.matches && dropzone.matches(":focus-visible")) preloadOnIntent();
+});
+
 window.addEventListener("dragenter", preloadOnIntent, { once: true });
 window.addEventListener("paste", preloadOnIntent, { once: true });
 
@@ -564,10 +641,12 @@ function moveSplitToPointer(event: PointerEvent) {
 
 resetButton.addEventListener("click", reset);
 retryButton.addEventListener("click", () => void retry());
+dismissReload.addEventListener("click", () => reloadNotice.classList.add("hidden"));
 downloadPng.addEventListener("click", () => void download("png"));
 downloadWebp.addEventListener("click", () => void download("webp"));
 
 syncBusy();
+showInterruptedLoadNotice();
 void getModes()
   .then((plan) => schedulePreload(plan))
   .catch((error) => {

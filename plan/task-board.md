@@ -43,9 +43,9 @@
 - [ ] Real mid-range/low-end phone tests.
 - [x] Deploy to Cloudflare Pages (test) and re-run the smoke test:
       <https://bgcut-app.pages.dev>.
-- [x] Preload the model after load on desktop; wait for intent on mobile,
-      Save-Data, slow networks, and the WASM-only path. Dedupe concurrent
-      `prepare()` calls and show progress in `#deviceNote`.
+- [x] Preload the model after load on desktop; on mobile, Save-Data, slow
+      networks, and the WASM-only path, wait until a photo is chosen. Dedupe
+      concurrent `prepare()` calls and show progress in `#deviceNote`.
 - [x] Publish the GitHub repo under MIT with CI, contributor docs, security
       policy, issue templates, and a pre-release tag. The Pages deployment stays
       `noindex` until the product gates pass.

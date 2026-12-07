@@ -713,6 +713,36 @@ body.dragging .tool {
   background: transparent;
 }
 
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid #e4d9b4;
+  border-radius: var(--radius-sm);
+  background: #fbf7e4;
+  color: #5c4a16;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.notice p {
+  flex: 1 1 320px;
+  margin: 0;
+}
+
+.notice .button {
+  flex: none;
+  padding: 6px 10px;
+  border-color: #d8c99a;
+  background: transparent;
+  color: #5c4a16;
+  font-size: 13px;
+}
+
 .privacy-row {
   display: flex;
   flex-wrap: wrap;

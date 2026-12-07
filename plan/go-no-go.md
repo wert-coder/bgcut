@@ -95,5 +95,6 @@ real; Firefox/Safari are untested.
 | 2026-12-07 | 2 (preload) | pass | desktop WebGPU: 3.1 s warm preload, 36.3 s cold to ready; upload-to-result 8.1 s warm / 8.2 s after cold preload; mobile and Save-Data wait for intent |
 | 2026-12-07 | deploy (test) | live | <https://bgcut-app.pages.dev>; fresh-profile smoke pass; unlisted, not a launch |
 | 2026-12-07 | source publish | public | MIT repo public at <https://github.com/wert-coder/bgcut>; Pages test build stays noindex; product launch still gated |
+| 2026-12-07 | mobile preload fix | shipped | tap no longer starts the model before the picker; load starts after file selection; reload notice added |
 | 2026-12-07 | 1 (full 50) | pending | needs 50 images, 2 blind reviewers, real phones |
 | 2026-12-07 | 3 | pending | server fallback deferred; browser path works without it |

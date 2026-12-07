@@ -40,7 +40,8 @@ The tradeoff is the first visit. The browser downloads a pinned model (123 MB
 for the 1024 WebGPU path, 98 MB for 512 WebGPU, or 192 MB for 512 WASM) plus
 about 27 MB of ONNX Runtime. Those files are cached by the browser. On desktop,
 the model starts loading in the background after the page is idle; phones,
-Save-Data, slow connections, and the WASM-only path wait for a tap or drag.
+Save-Data, slow connections, and the WASM-only path wait until you choose a
+photo.
 
 The model revisions and SHA-256 hashes are pinned in
 [`app/src/lib/model.ts`](app/src/lib/model.ts). The weights come from the Hugging
@@ -122,9 +123,10 @@ This is a **pre-release test build**, not a public product launch.
 - [ ] Browser matrix: Chrome/Edge, Firefox, Safari, desktop and phone.
 - [ ] Final name/domain/trademark check and a custom domain.
 
-The Pages deployment is deliberately unindexed (`X-Robots-Tag: noindex` and a
-disallow-all `robots.txt`) until the quality and device gates pass. `bgcut` is a
-working name.
+The Pages deployment is deliberately unindexed (`X-Robots-Tag: noindex` and
+search crawlers blocked in `robots.txt`) until the quality and device gates
+pass. Link-preview crawlers are allowed so shared links render a card. `bgcut` is
+a working name.
 
 ## Privacy
 

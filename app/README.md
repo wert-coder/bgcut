@@ -137,8 +137,9 @@ named `bgcut-app`; Pages project names are globally unique, which is why the
 short `bgcut` name was unavailable. A fresh-profile smoke test against this URL
 passed, including the Hugging Face model and jsDelivr runtime downloads. This is
 a test URL, not a launch; keep it unlisted until Gate 1 and the launch checklist
-pass. It sends `X-Robots-Tag: noindex` and a disallow-all `robots.txt`. A custom
-domain can be attached to the project later without changing the app.
+pass. It sends `X-Robots-Tag: noindex` and blocks search crawlers in
+`robots.txt`; link-preview crawlers are allowed so shared links render a card. A
+custom domain can be attached to the project later without changing the app.
 
 ## Known limits
 
@@ -146,7 +147,7 @@ domain can be attached to the project later without changing the app.
   (512 WASM), plus the runtime. Later visits use the browser cache. On desktop,
   the download starts in the background after the page is idle, so the model is
   often ready before the first image; phones, Save-Data, slow connections, and
-  the WASM-only path wait for a tap or drag. `?preload=1` overrides that and
+  the WASM-only path wait until a photo is chosen. `?preload=1` overrides that and
   starts immediately. Measured on a desktop Apple silicon machine under Playwright: 36.3 s cold to ready,
   3.1 s warm to ready, then 8.1–8.2 s upload-to-result.
 - 1024 WebGPU takes roughly 4–10 s per image depending on the machine; the 512

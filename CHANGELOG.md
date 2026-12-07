@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Mobile: tapping the dropzone no longer starts the 98–192 MB model download
+  while the phone's photo picker is open. That could make the browser discard the
+  tab and reload the page, losing the chosen photo. The model now starts only
+  after a file is selected.
+- Added a notice when the browser reloads during model loading, naming the model
+  that was preparing, so a genuine low-memory crash is visible instead of silent.
+- Added Open Graph and Twitter card metadata plus a 1200×630 preview image.
+  Search crawlers remain blocked; link-preview crawlers are allowed.
+
 ## 0.1.0 — 2026-12-07
 
 Initial pre-release of the browser app.
