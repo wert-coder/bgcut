@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "provenance_note": "Six images downloaded from Unsplash for the Phase 1 spike. The exact photo pages and authors were not captured. Recover them or replace these images before the benchmark is published. Expand to 50 images with source, author, and license recorded for every entry.",
+  "images": [
+    {
+      "id": "portrait-woman",
+      "file": "spike/public/samples/portrait-woman.jpg",
+      "category": "hair-straight",
+      "description": "Woman with long brown hair, striped shirt, outdoors at sunset",
+      "source": null,
+      "author": null,
+      "license": "Unsplash License"
+    },
+    {
+      "id": "portrait-man",
+      "file": "spike/public/samples/portrait-man.jpg",
+      "category": "hair-straight",
+      "description": "Man with dark hair, grey sweater and collared shirt",
+      "source": null,
+      "author": null,
+      "license": "Unsplash License"
+    },
+    {
+      "id": "dog-1",
+      "file": "spike/public/samples/dog-1.jpg",
+      "category": "fur",
+      "description": "Black pug in a grey knit sweater",
+      "source": null,
+      "author": null,
+      "license": "Unsplash License"
+    },
+    {
+      "id": "dog-2",
+      "file": "spike/public/samples/dog-2.jpg",
+      "category": "fur",
+      "description": "French bulldog in a yellow Champion hoodie, looking over its shoulder",
+      "source": null,
+      "author": null,
+      "license": "Unsplash License"
+    },
+    {
+      "id": "headphones",
+      "file": "spike/public/samples/headphones.jpg",
+      "category": "product",
+      "description": "Black over-ear headphones on a plain background",
+      "source": null,
+      "author": null,
+      "license": "Unsplash License"
+    },
+    {
+      "id": "bicycle",
+      "file": "spike/public/samples/bicycle.jpg",
+      "category": "thin-structure",
+      "description": "Silver fixed-gear bicycle, side view, spokes visible",
+      "source": null,
+      "author": null,
+      "license": "Unsplash License"
+    }
+  ]
+}

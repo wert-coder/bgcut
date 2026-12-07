@@ -10,13 +10,62 @@ This folder is for the Phase 1 quality spike. Nothing here runs in production.
 - `out/` — model outputs (gitignored).
 - `rubric.md` — scoring guide.
 
-## Quick start (once the spike script exists)
+## Quick start
 
-1. Put images in `images/`.
-2. Fill `manifest.json`.
-3. Run the inference page/script for each model.
-4. Score blind in `scorecard.csv`.
-5. Summarize by category.
+The app has a Gate 1 batch runner that drives the production UI:
+
+```sh
+cd ../app
+npm install
+npm run preview          # separate terminal
+
+MANIFEST=../benchmark/manifest.json npm run bench
+```
+
+It writes full-resolution cutouts, `results.json`, `summary.json`, and a blank
+`scorecard.csv` to `app/out/benchmark/`. See
+[`../app/README.md`](../app/README.md#batch-benchmark). The old spike harness in
+`spike/` stays for reference; it is not the product path.
+
+## Manifest format
+
+```json
+{
+  "images": [
+    {
+      "id": "p01",
+      "file": "images/p01.jpg",
+      "category": "hair-straight",
+      "source": "https://unsplash.com/photos/...",
+      "author": "Name",
+      "license": "Unsplash License",
+      "notes": "studio portrait, dark background"
+    }
+  ]
+}
+```
+
+`file` is resolved relative to the manifest. The spike's `samples` key with bare
+filenames also works. Categories should cover hair-straight, hair-curly, fur,
+product, thin-structure, glass, multi-subject, and full-body.
+
+## Assembling the 50-image set
+
+The full Gate 1 set is not assembled yet. `manifest.json` currently lists the six
+Phase 1 images. Their exact Unsplash photo pages and authors were not captured;
+recover them or replace the images before the benchmark is published. Expand to
+50 entries with a recorded source, author, and license for every image.
+
+Use only images with a recorded license and source.
+
+## Scoring
+
+1. Run the bench for the default 1024 WebGPU path (and `MODE=fast`/`MODE=cpu`
+   for the fallbacks if needed).
+2. Randomize output order and score blind with `rubric.md`; two reviewers.
+3. Fill `scorecard.csv`; summarize acceptable rate, 4–5 rate, catastrophes, and
+   per-category results.
+4. Review the failure gallery before deciding Gate 1.
 
 ## Rules
 

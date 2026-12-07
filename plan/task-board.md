@@ -37,13 +37,16 @@
       large input, mobile emulation, invalid file, warm cache, download.
 - [x] Validate the static build and headers with `wrangler pages dev`.
 - [x] App docs (`app/README.md`) and updated root/architecture/roadmap docs.
+- [x] Batch Gate 1 runner (`npm run bench`) driving the production app.
+- [ ] Assemble the 50-image licensed set with sources and categories.
 - [ ] Expand benchmark to 50 images and run the full Gate 1.
 - [ ] Real mid-range/low-end phone tests.
 - [ ] Deploy to Cloudflare Pages (private preview) and re-run the smoke test.
 
 ## Next (before launch)
 
-- [ ] 50-image blind gate with two reviewers.
+- [ ] Assemble the 50-image licensed set (source, author, license per image).
+- [ ] Run the 50-image blind gate with two reviewers.
 - [ ] Fix any quality failures the gate exposes.
 - [ ] Browser matrix: Chrome/Edge/Firefox/Safari, desktop and phone.
 - [ ] Accessibility and Lighthouse pass.

@@ -84,6 +84,37 @@ Useful environment variables:
 Screenshots, the downloaded cutout, and a JSON summary are written to `out/`
 (gitignored).
 
+## Batch benchmark
+
+Gate 1 needs the same app, not the spike harness, to process a set of images.
+`npm run bench` drives the production UI with Playwright and saves full-resolution
+cutouts, timings, a scorecard skeleton, and a summary.
+
+```sh
+npm run preview   # separate terminal
+
+MANIFEST=../benchmark/manifest.json npm run bench
+MANIFEST=../benchmark/manifest.json MODE=fast npm run bench
+```
+
+The manifest is `{ "images": [{ "id", "file", "category", "source", "author",
+"license" }] }`; `file` is relative to the manifest. Output goes to
+`out/benchmark/`:
+
+- `cutouts/<id>.png` — full-resolution transparent cutouts
+- `results.json` — per-image dimensions, inference seconds, wall time, errors
+- `scorecard.csv` — blank reviewer/score columns, ready for blind scoring
+- `summary.json` — counts and median time
+
+Set `ONLY=id1,id2` to process a subset, `SCREENSHOTS=1` to keep page screenshots,
+and `TIMEOUT` to change the per-image limit. The runner exits non-zero if any
+image fails. It never overwrites an existing `scorecard.csv`, so scores are safe
+across reruns.
+
+The 50-image set still needs to be assembled with sources and licenses; six
+spike images exist under `benchmark/spike/public/samples/` but their exact
+Unsplash URLs were not captured.
+
 ## Deploy
 
 ```sh
