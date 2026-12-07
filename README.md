@@ -45,10 +45,11 @@ npm run dev
 
 Open http://127.0.0.1:5173, drop a JPG/PNG/WebP, and download the cutout.
 `?mode=fast` forces the 512 px WebGPU model; `?mode=cpu` forces the WASM
-fallback. On desktop the model starts downloading in the background after the
-page loads, so it is often ready before the first image; phones, Save-Data,
-slow connections, and the CPU-only path wait for a tap or drag. Build, test, and
-deploy details are in [app/README.md](app/README.md).
+fallback. Add `?preload=1` to start the model download immediately even on
+mobile or a metered connection. On desktop the model starts downloading in the
+background after the page loads, so it is often ready before the first image;
+phones, Save-Data, slow connections, and the CPU-only path wait for a tap or
+drag. Build, test, and deploy details are in [app/README.md](app/README.md).
 
 ## Read this first
 

@@ -156,7 +156,8 @@ function canAutoPreload(plan: Mode[]): boolean {
 }
 
 function schedulePreload(plan: Mode[]) {
-  if (!canAutoPreload(plan)) return;
+  const forced = new URLSearchParams(location.search).get("preload") === "1";
+  if (!forced && !canAutoPreload(plan)) return;
 
   const start = () => {
     if (document.visibilityState === "visible") startPreload(plan);

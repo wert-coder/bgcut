@@ -141,8 +141,9 @@ domain can be attached to the project later without changing the app.
   (512 WASM), plus the runtime. Later visits use the browser cache. On desktop,
   the download starts in the background after the page is idle, so the model is
   often ready before the first image; phones, Save-Data, slow connections, and
-  the WASM-only path wait for a tap or drag. Measured on a desktop Apple silicon machine under Playwright:
-  36.3 s cold to ready, 3.1 s warm to ready, then 8.1–8.2 s upload-to-result.
+  the WASM-only path wait for a tap or drag. `?preload=1` overrides that and
+  starts immediately. Measured on a desktop Apple silicon machine under Playwright: 36.3 s cold to ready,
+  3.1 s warm to ready, then 8.1–8.2 s upload-to-result.
 - 1024 WebGPU takes roughly 4–10 s per image depending on the machine; the 512
   WASM fallback is slower.
 - Output is capped at 4096 px on the long edge.
