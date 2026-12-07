@@ -27,5 +27,8 @@ benchmark/spike/out/*
 !benchmark/spike/out/.gitkeep
 benchmark/spike/public/samples/*.jpg
 
+# App smoke-test artifacts
+app/out/
+
 # Local notes
 *.local.md

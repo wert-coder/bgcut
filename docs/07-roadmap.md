@@ -22,32 +22,42 @@
 Gate 1a (six images) passed.
 **If fail:** stop. Publish the benchmark if useful.
 
-## Phase 2 — Browser MVP
+## Phase 2 — Browser MVP (built locally, not deployed)
 
 **Goal:** a usable one-page tool.
 **Deliverables:**
-- Vite + TypeScript app on Cloudflare Pages.
+- Vite + TypeScript app on Cloudflare Pages (build validated with Wrangler;
+  deployment still pending).
 - Drag/drop, paste, preview, checkerboard, download.
-- Web Worker inference: 1024 WebGPU primary, 512 WASM fallback.
-- Model loader with progress + browser cache, pinned revisions.
-- Error states, mobile layout, privacy copy.
-- MIT license, README, privacy note.
+- Web Worker inference: 1024 WebGPU primary, 512 WebGPU fast path, 512 WASM fallback.
+- Model loader with progress + browser cache, pinned revisions and hashes.
+- Error states, mobile layout, privacy page, 404 page, security headers.
+- Playwright smoke test covering all three inference paths and a large input.
+- MIT license, app README, privacy note.
+
+**Status (2026-12-07):** built and locally tested. `npm run build` is 592 KB with
+no file over the Pages 25 MiB cap. Smoke tests pass for 1024 WebGPU, 512 WebGPU,
+512 WASM, a 3000×4500 image, mobile emulation, invalid files, warm cache, and
+download. Not publicly deployed by design.
 
 **Time:** 1–2 weeks part-time.
-**Gate:** works on 3 browsers; first cutout within budget.
+**Gate:** works on 3 browsers; first cutout within budget. Desktop Chromium
+passes; Firefox/Safari and real phones still open.
 
 ## Phase 3 — Polish
 
 **Goal:** make it feel like a product, not a demo.
 **Deliverables:**
-- Compare slider, background colors, output size options.
-- Mobile layout and performance.
-- Landing copy + examples.
-- Cloudflare Web Analytics.
-- Accessibility pass.
+- Browser matrix and real-device testing.
+- Accessibility pass + Lighthouse.
+- Landing copy + examples/OG image.
+- Cloudflare Web Analytics (optional).
 - PWA/offline (optional).
+- CSP and other launch hardening.
 
 **Time:** 1 week.
+**Status:** compare slider, background colours, mobile layout, and privacy copy
+already shipped in Phase 2.
 
 ## Phase 4 — Server fallback (optional, deferred)
 

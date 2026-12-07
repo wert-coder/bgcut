@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy — bgcut</title>
+    <meta name="description" content="bgcut processes images in your browser. Your photos are never uploaded." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        --bg: #f6f6f0;
+        --ink: #14150f;
+        --muted: #66685d;
+        --line: #deded2;
+        --accent: #c7f464;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.6;
+      }
+      main { max-width: 720px; margin: 0 auto; padding: 56px 24px 90px; }
+      a { color: inherit; text-underline-offset: 3px; }
+      .back { color: var(--muted); font-size: 14px; text-decoration: none; }
+      .back:hover { color: var(--ink); text-decoration: underline; }
+      h1 { margin: 32px 0 18px; font-size: clamp(38px, 8vw, 60px); letter-spacing: -0.05em; line-height: 1; }
+      h2 { margin: 38px 0 10px; font-size: 20px; letter-spacing: -0.02em; }
+      p, li { color: var(--muted); font-size: 15.5px; }
+      strong { color: var(--ink); }
+      .lede { color: var(--ink); font-size: 19px; }
+      .rule { height: 1px; background: var(--line); margin: 34px 0; }
+      .note { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: #fffefa; }
+      footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="back" href="/">← bgcut</a>
+      <h1>Privacy</h1>
+      <p class="lede">
+        <strong>Your image is processed in your browser and is never uploaded.</strong>
+        There is no upload endpoint, no account, and no image history.
+      </p>
+
+      <div class="rule"></div>
+
+      <h2>What happens when you use bgcut</h2>
+      <ul>
+        <li>Your browser decodes the image locally.</li>
+        <li>
+          A BiRefNet model is downloaded from the Hugging Face CDN the first time
+          and cached by your browser. The ONNX Runtime files are downloaded from
+          jsDelivr. Neither request includes your image.
+        </li>
+        <li>Inference runs on your device using WebGPU or WebAssembly.</li>
+        <li>The cutout and any background you choose are composited locally.</li>
+        <li>Downloads are generated in the tab and saved by your browser.</li>
+      </ul>
+
+      <h2>What we do not collect</h2>
+      <ul>
+        <li>No image data.</li>
+        <li>No accounts, emails, or profiles.</li>
+        <li>No advertising or third-party analytics scripts.</li>
+        <li>No cookies for tracking.</li>
+      </ul>
+
+      <h2>Hosting and network logs</h2>
+      <p>
+        The site is served by Cloudflare Pages. Like any web host, Cloudflare may
+        process standard request data (such as IP address, user agent, and
+        timestamps) to deliver the site and prevent abuse. That data is not linked
+        to an image because images never reach the server.
+      </p>
+
+      <h2>Third parties</h2>
+      <p>
+        Model files are downloaded from <strong>huggingface.co</strong>, and the
+        ONNX Runtime files come from
+        <strong>cdn.jsdelivr.net</strong>. Those requests share your IP address with
+        those CDNs, as any download would. The models are MIT licensed: BiRefNet-lite
+        by Zheng Peng et al., with a WebGPU graph rewrite by <code>wonfy</code> and
+        a 512 px export by <code>shozebDev</code>.
+      </p>
+
+      <h2>Open source</h2>
+      <p>
+        bgcut is MIT licensed. You can inspect the code or self-host it. After the
+        first visit the model and runtime are cached, so repeat runs do not
+        download them again.
+      </p>
+
+      <p class="note">
+        Short version: the photo stays on your device. The only network traffic is
+        the site itself, the model download, and the ONNX runtime download.
+      </p>
+
+      <footer>Last updated: 7 December 2026.</footer>
+    </main>
+  </body>
+</html>

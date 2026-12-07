@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page not found — bgcut</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        --bg: #f6f6f0;
+        --ink: #14150f;
+        --muted: #66685d;
+        --accent: #c7f464;
+      }
+      * { box-sizing: border-box; }
+      body {
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        margin: 0;
+        background:
+          radial-gradient(700px 420px at 75% -10%, rgba(199, 244, 100, 0.4), transparent 65%),
+          var(--bg);
+        color: var(--ink);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        text-align: center;
+      }
+      main { max-width: 560px; padding: 32px 24px; }
+      .code {
+        display: inline-block;
+        margin-bottom: 18px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: var(--accent);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+      }
+      h1 { margin: 0 0 12px; font-size: clamp(42px, 9vw, 72px); letter-spacing: -0.05em; line-height: 1; }
+      p { margin: 0 0 26px; color: var(--muted); font-size: 17px; }
+      a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 42px;
+        padding: 9px 18px;
+        border-radius: 999px;
+        background: var(--ink);
+        color: var(--accent);
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      a:hover { background: #26281a; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <span class="code">404</span>
+      <h1>Nothing here.</h1>
+      <p>The page you asked for does not exist. The tool still does.</p>
+      <a href="/">Back to bgcut</a>
+    </main>
+  </body>
+</html>

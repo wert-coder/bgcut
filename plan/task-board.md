@@ -24,19 +24,33 @@
 - [x] Write the early scorecard/verdict: `benchmark/results-2026-12-07.md`.
 - [x] Gate 1a decision: provisional pass.
 
-## Now (Phase 2 — browser MVP)
+## Phase 2 — browser MVP (built, not deployed)
 
-- [ ] Scaffold `app/` (Vite + TypeScript, no framework for now).
-- [ ] Inference Web Worker: 1024 WebGPU primary, 512 WASM fallback.
-- [ ] Model loader with progress, cache, pinned revisions.
-- [ ] Drag/drop, paste, file picker.
-- [ ] Checkerboard preview, background color, compare slider.
-- [ ] Download transparent PNG / WebP.
-- [ ] Error states, mobile layout, privacy copy.
-- [ ] Build + local browser test.
+- [x] Scaffold `app/` (Vite + TypeScript, no framework).
+- [x] Inference Web Worker: 1024 WebGPU primary, 512 WebGPU fast path, 512 WASM fallback.
+- [x] Model loader with progress, cache, pinned revisions and hashes.
+- [x] Drag/drop, paste, file picker.
+- [x] Checkerboard preview, background colors, compare slider.
+- [x] Download transparent PNG / WebP.
+- [x] Error states, mobile layout, privacy copy, 404 page.
+- [x] Build + Playwright smoke test: WebGPU 1024, WebGPU 512, WASM 512,
+      large input, mobile emulation, invalid file, warm cache, download.
+- [x] Validate the static build and headers with `wrangler pages dev`.
+- [x] App docs (`app/README.md`) and updated root/architecture/roadmap docs.
 - [ ] Expand benchmark to 50 images and run the full Gate 1.
+- [ ] Real mid-range/low-end phone tests.
+- [ ] Deploy to Cloudflare Pages (private preview) and re-run the smoke test.
 
-## Later (only if Gate 1 passes)
+## Next (before launch)
+
+- [ ] 50-image blind gate with two reviewers.
+- [ ] Fix any quality failures the gate exposes.
+- [ ] Browser matrix: Chrome/Edge/Firefox/Safari, desktop and phone.
+- [ ] Accessibility and Lighthouse pass.
+- [ ] Name/domain/trademark decision.
+- [ ] Public repo + launch checklist.
+
+## Later (only if Gate 1 passes and the app ships)
 
 - [ ] Scaffold app (Astro/React or Vite).
 - [ ] Model loader + cache + progress.
@@ -56,5 +70,7 @@
 ## Blocked / questions
 
 - Name/domain.
-- Public repo now?
-- remove.bg benchmark budget.
+- Public repo timing (private until launch, by decision).
+- remove.bg comparison (no paid credits; not required for Gate 1a).
+- Real-device testing (no mid-range/low-end phones available yet).
+- Cloudflare Images `segment` benchmark (no Images API scope).

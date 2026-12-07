@@ -1,0 +1,23 @@
+{
+  "name": "bgcut",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Free, private background removal in the browser.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "smoke": "node scripts/smoke.mjs",
+    "deploy": "npm run build && npx wrangler pages deploy dist --project-name bgcut"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2",
+    "typescript": "5.9.3",
+    "vite": "8.4.1"
+  }
+}

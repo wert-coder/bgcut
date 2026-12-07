@@ -105,3 +105,11 @@ Format: short ADRs. Statuses: proposed / accepted / rejected / superseded.
 **Decision:** v0.1 is browser-only. Keep the Worker/Images design in the architecture doc for Phase 4; do not build it now.
 **Consequences:** simpler launch, no quota, no upload; very old devices get slower/lower-quality 512 results.
 **Alternatives:** build Images fallback now (unvalidated quality, scope/auth work), require WebGPU (excludes users).
+
+## ADR-014 — ONNX Runtime from jsDelivr, not self-hosted
+
+**Status:** accepted (2026-12-07, supersedes the short-lived self-hosted setup)
+**Context:** We first bundled ONNX Runtime's WebAssembly so the only third-party request was the model. That file (`ort-wasm-simd-threaded.asyncify.wasm`) is 25.6 MiB, and Cloudflare Pages rejects any file over 25 MiB. R2 would lift the cap but requires billing setup, which the $0 budget forbids. Transformers.js 4.3.2 already pins and loads `onnxruntime-web@1.31.0-dev.20260914-8d85527a0` from jsDelivr by default.
+**Decision:** Let Transformers.js load the runtime from jsDelivr; remove the local 26.9 MB asset with a Vite build plugin. Pin `@huggingface/transformers` exactly so the transitive ORT version stays fixed.
+**Consequences:** the deploy is ~600 KB and fits the free plan; a second CDN is disclosed in the privacy page; jsDelivr availability is a dependency; the browser caches the runtime after first use.
+**Alternatives:** R2 (needs a card), quantize/trim the runtime (not supported), drop WASM fallback and require WebGPU (excludes users), pay for a Pages limit increase (not free).

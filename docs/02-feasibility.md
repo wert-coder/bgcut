@@ -8,7 +8,7 @@ _Research date: 2026-12-07. Free tiers and open-beta features change; re-check b
 
 BiRefNet-lite exported to ONNX, run with onnxruntime-web or Transformers.js.
 
-- **Pros:** $0 marginal cost, unlimited, private, no abuse surface, works offline after cache.
+- **Pros:** $0 marginal cost, unlimited, private, no abuse surface, no repeat downloads after cache.
 - **Cons:** 100–225 MB download (FP16/FP32; quantized smaller), WebGPU/WASM performance varies, mobile memory limits, first-run latency.
 - **Verdict:** the only path that matches "free at any scale."
 
@@ -55,7 +55,7 @@ For a demo or a small tool, fine. For a public launch, it's gone in hours. That'
 
 - Run a 973 MB PyTorch model inside a Worker (CPU/memory limits).
 - Give you unlimited server-side GPU inference for free.
-- Store 100 MB model weights in Pages (25 MiB/file cap) — use R2.
+- Store 100 MB model weights in Pages (25 MiB/file cap) — use the Hugging Face CDN (R2 needs billing setup).
 - Guarantee the Images open beta or free quotas forever.
 
 ## Verdict

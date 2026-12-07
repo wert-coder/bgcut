@@ -17,9 +17,14 @@ The only architecture that scales to $0 is browser-side inference. The Phase 1
 spike showed that a 1024 model runs on WebGPU and a 512 model runs on WASM as a
 universal fallback. A server-side path is no longer required for v0.1.
 
+**State (2026-12-07):** the Phase 2 browser MVP is built and passes local
+end-to-end tests in Chromium, but it is not deployed. The 50-image blind gate and
+real-phone tests are still open.
+
 | Path | Quality | Cost | Scale | Verdict |
 |---|---|---|---|---|
 | Browser + BiRefNet-lite 1024 (WebGPU) | close to remove.bg | $0 | unlimited | **primary** |
+| Browser + BiRefNet-lite 512 (WebGPU fast/mobile) | close on portraits; slightly weaker | $0 | unlimited | **fast path** |
 | Browser + BiRefNet-lite 512 (WASM) | good; weaker on thin structures | $0 | unlimited | **fallback** |
 | Cloudflare Images `segment` | BiRefNet, server-side | $0 up to 5k/month | capped | deferred (Phase 4) |
 | Workers AI standalone model | n/a | 10k neurons/day | no public bg model | not viable today |

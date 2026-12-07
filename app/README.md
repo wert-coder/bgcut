@@ -1,5 +1,116 @@
-# App
+# bgcut app
 
-Reserved for Phase 2. Nothing here yet.
+The production browser app: drop a photo, remove its background on your device,
+download a transparent PNG or WebP. No upload endpoint, no accounts, no paid
+services.
 
-See [../docs/03-architecture.md](../docs/03-architecture.md) and [../plan/task-board.md](../plan/task-board.md).
+## Run it
+
+Requires Node 20 or newer.
+
+```sh
+cd app
+npm install
+npm run dev        # http://127.0.0.1:5173
+```
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Vite dev server on `127.0.0.1:5173` |
+| `npm run build` | Type-check, then build to `dist/` |
+| `npm run preview` | Serve the production build on `127.0.0.1:4173` |
+| `npm run smoke` | Playwright end-to-end check (needs a preview server) |
+| `npm run deploy` | Build and upload `dist/` to Cloudflare Pages |
+
+### URL overrides
+
+- `?mode=fast` — force the 512 px WebGPU model (the default on mobile).
+- `?mode=cpu` — force the 512 px WASM model, for testing the universal path.
+
+The choice is made once per session. Automatic selection: WebGPU and enough
+memory → 1024, WebGPU on a small screen → 512, no WebGPU → 512 WASM. The 1024
+model is never loaded into WASM; it runs out of memory there.
+
+## How it works
+
+1. `src/lib/image.ts` decodes the file with EXIF orientation, caps the long edge
+   at 4096 px, and sends at most 2048 px of RGBA to the worker. The model input
+   is only 512 or 1024, so larger payloads are wasted memory.
+2. `src/inference/client.ts` starts a module Web Worker and retries with the
+   next-best model if WebGPU is lost or allocation fails.
+3. `src/inference/worker.ts` loads the pinned model with Transformers.js, runs
+   it, sigmoids the logits, and posts a grayscale mask back.
+4. `src/main.ts` resizes the mask over the original image, composites it onto a
+   canvas, and drives the checkerboard, background colours, compare slider, and
+   downloads.
+
+Model repositories and revisions are pinned in `src/lib/model.ts`. The weights
+come from the Hugging Face CDN on first use and are cached by the browser. ONNX
+Runtime files come from jsDelivr, which is Transformers.js's
+default. Pages limits a single file to 25 MiB and that binary is 25.6 MiB, so it
+cannot ship in `dist/`; the build plugin removes the stray local copy. The
+`dist/` upload is about 600 KB.
+
+## Smoke test
+
+Start a preview server in one terminal, then:
+
+```sh
+npm run preview
+npm run smoke
+```
+
+Verified paths on the desktop test machine (Chromium): 1024 WebGPU, 512 WebGPU
+(`?mode=fast`), 512 WASM (`?mode=cpu`), a 3000×4500 input, mobile emulation, an
+invalid file, warm cache, compare slider, background swatches, and download.
+
+The benchmark sample images are not committed. Set `SAMPLE` to any JPG/PNG/WebP
+with a clear subject before running; the default path only works in a checkout
+that still has the Phase 1 samples. The default browser profile lives under the
+OS temp directory and persists, so a second run tests the warm cache.
+
+Useful environment variables:
+
+| Variable | Default | Notes |
+|---|---|---|
+| `BASE_URL` | `http://127.0.0.1:4173` | Preview URL, including any `?mode=` |
+| `SAMPLE` | `benchmark/spike/public/samples/portrait-woman.jpg` | Test image |
+| `PROFILE` | temp profile | Reuse a directory to test the warm cache |
+| `REPEAT` | `2` | Inference passes; `REPEAT=1` skips the warm second pass |
+| `MOBILE` | off | `MOBILE=1` emulates a 390×844 phone |
+| `HEADLESS` | `true` | `HEADLESS=false` to watch |
+| `TIMEOUT` | `300000` | Total run timeout in ms |
+
+Screenshots, the downloaded cutout, and a JSON summary are written to `out/`
+(gitignored).
+
+## Deploy
+
+```sh
+npm run build
+npx wrangler pages deploy dist --project-name bgcut
+```
+
+The site is static: no Pages Functions, no bindings, no environment variables.
+`public/_headers` sets caching and basic security headers. `npm run deploy` does
+both build and upload; it needs a Cloudflare login with Pages access and a
+project named `bgcut` (edit the name in `package.json` if yours differs). Do not
+deploy publicly until the launch gates in `../plan/go-no-go.md` pass.
+
+## Known limits
+
+- First visit downloads 123 MB (1024 WebGPU), 98 MB (fast/512 WebGPU), or 192 MB
+  (512 WASM), plus the runtime. Later visits use the browser cache.
+- 1024 WebGPU takes roughly 4–10 s per image depending on the machine; the 512
+  WASM fallback is slower.
+- Output is capped at 4096 px on the long edge.
+- Real mid-range and low-end phones are not tested yet; mobile has only been
+  emulated.
+- Quality has passed a six-image provisional gate, not the full 50-image blind
+  gate.
+
+## License
+
+MIT for the app code. BiRefNet-lite weights are MIT; see
+`../docs/05-licensing.md`. Model revisions and attribution are in
+`src/lib/model.ts` and the privacy page.

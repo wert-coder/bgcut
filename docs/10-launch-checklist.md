@@ -17,8 +17,8 @@ Only relevant after G1–G4 pass.
 ## Hosting
 
 - [ ] Cloudflare Pages project connected to GitHub, deploy on push.
-- [ ] R2 bucket + custom domain for weights; CORS set.
-- [ ] Cache headers: model `immutable`, HTML short.
+- [ ] Pinned Hugging Face model revisions verified reachable; no R2 bucket needed.
+- [ ] Cache headers: app assets `immutable`, HTML short; confirm HF/jsDelivr caching.
 - [ ] Custom domain DNS + TLS.
 - [ ] `robots.txt` and sitemap.
 - [ ] Cloudflare Web Analytics (or none).

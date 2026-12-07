@@ -44,6 +44,13 @@ Six images, one reviewer, desktop only. See
 - [ ] No OOM on target devices at 1024px.
 - [ ] Model download completes on a 20 Mbps connection in < 2 min.
 
+**Measured so far (2026-12-07):** the app's warm 1024 run is 8.7–9.9 s in
+Playwright on an desktop test machine (the spike saw 4.1–4.5 s). A fresh profile takes ~42 s wall
+for the 123 MB model, the runtime, and the first cutout. The 512 WASM path is
+9–11 s under load. A 3000×4500 input completes without OOM. Mobile is emulated,
+not real; Firefox/Safari are untested. The warm <5 s target is not consistently
+met under test load, so treat it as open.
+
 **Adjust if:** mobile fails → 512 model, server fallback, or "desktop recommended."
 **No-go if:** no target device can produce a usable result.
 
@@ -81,6 +88,7 @@ Six images, one reviewer, desktop only. See
 |---|---|---|---|
 | 2026-12-07 | 0 | pending | plan created |
 | 2026-12-07 | 1a (6 images) | provisional pass | 6/6 acceptable, 4–5/5; 1024 WebGPU 4.1–4.5 s; 512 WASM 5.6–6.6 s; no catastrophes |
-| 2026-12-07 | 2 (desktop) | provisional pass | warm 4.1–4.5 s; 123 MB download ~72 s; 1024 WASM OOM; mobile untested |
+| 2026-12-07 | 2 (desktop) | provisional pass | warm 4.1–4.5 s spike, 8.7–9.9 s app under Playwright; 123 MB download; 1024 WASM OOM avoided; fresh profile end-to-end 42 s |
+| 2026-12-07 | 2 (other browsers/phones) | pending | Chromium desktop only; Firefox/Safari and real phones untested |
 | 2026-12-07 | 1 (full 50) | pending | needs 50 images, 2 blind reviewers, real phones |
 | 2026-12-07 | 3 | pending | server fallback deferred; browser path works without it |

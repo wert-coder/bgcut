@@ -29,9 +29,23 @@ MIT does **not** automatically cover:
 
 - Don't commit 100 MB+ weights to git.
 - Don't use GitHub Releases as a production CDN.
-- Host on R2 (or Hugging Face) with a versioned path: `/models/birefnet-lite/<sha256>/model.onnx`.
+- Serve from the Hugging Face CDN with a pinned revision (R2 is optional if billing ever exists).
 - Record SHA-256 in the app config; verify on load if feasible.
 - Keep the BiRefNet MIT notice in the app's licenses page.
+
+### v0.1 pinned components (licenses checked 2026-12-07)
+
+| Component | Revision | License | SHA-256 |
+|---|---|---|---|
+| `wonfy/BiRefNet_lite-ONNX-webgpu` (`model_fp16.onnx`) | `c40eaa22…` | MIT | `2290313b…` |
+| `shozebDev/birefnet-lite-512-onnx` (`model_fp16.onnx`) | `a1ef059c…` | MIT | `cdcc278a…` |
+| `shozebDev/birefnet-lite-512-onnx` (`model.onnx`) | `a1ef059c…` | MIT | `23215a45…` |
+| `onnx-community/BiRefNet_lite-ONNX` (processor) | `de15b22b…` | MIT | — |
+| ONNX Runtime Web (jsDelivr) | `1.31.0-dev.20260914-8d85527a0` | MIT | — |
+| Transformers.js | `4.3.2` | Apache-2.0 | — |
+
+Model hashes live in `app/src/lib/model.ts`; the runtime version is pinned
+transitively by the exact `@huggingface/transformers` dependency.
 
 ## Benchmark images
 

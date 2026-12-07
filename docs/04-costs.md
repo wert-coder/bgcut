@@ -4,7 +4,7 @@
 
 - Hobby/public-good project, no paid marketing.
 - Browser inference is the default.
-- Server fallback is capped by the free Images quota.
+- The server fallback is deferred; if added, it is capped by the free Images quota.
 - Custom domain is optional.
 
 ## Fixed costs
@@ -14,7 +14,7 @@
 | GitHub repo | $0 |
 | Cloudflare account | $0 |
 | Pages hosting | $0 |
-| R2 (10 GB, model weights) | $0 |
+| Model + runtime delivery (Hugging Face CDN, jsDelivr) | $0 |
 | Domain | ~$10–15/year (optional) |
 | TLS | $0 |
 | **Total** | **$0/month + optional domain** |
@@ -37,7 +37,7 @@
 | 10,000 | $0 | fails after 5k |
 | 100,000 | $0 | not viable free |
 
-Bandwidth: model ~115 MB × new users. R2 egress is free; Pages static bandwidth is unmetered. A viral launch could push terabytes — still no egress bill on R2, but respect fair-use and cache aggressively.
+Bandwidth: the model is ~98–123 MB per new user, plus ~7 MB gzipped of ONNX Runtime. Hugging Face and jsDelivr serve those files on their free CDNs; Pages serves only the ~600 KB app. A viral launch shifts bandwidth to those CDNs, so respect their fair-use policies and keep revisions pinned so caches stay warm.
 
 ## If it grows
 
