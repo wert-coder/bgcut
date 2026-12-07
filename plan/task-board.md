@@ -1,14 +1,14 @@
 # Task Board
 
-## Now (Phase 0 — plan)
+## Phase 0 — plan (done)
 
 - [x] Write feasibility notes.
 - [x] Write architecture options.
 - [x] Write cost + licensing notes.
 - [x] Define quality rubric and gates.
-- [x] Answer the Phase 0 questions that block work (private, name, budget, dual-mode).
+- [x] Answer the Phase 0 questions that block work (privacy, name, budget, dual-mode).
 - [x] Pick a working name (`bgcut`) — final name later.
-- [x] Decide public/private repo (private until launch).
+- [x] Decide repo visibility (private at first; public source before product launch, ADR-015).
 - [x] Commit and push to GitHub.
 - [x] Research model files and ONNX variants.
 
@@ -16,7 +16,7 @@
 
 - [x] Download BiRefNet-lite ONNX (FP16 + FP32) + checksum.
 - [x] Build a throwaway inference page (no UI polish).
-- [x] Collect the first test images (6; exact Unsplash URLs still to recover).
+- [x] Collect the first test images (6; sources were not captured, so they are local-only and not committed).
 - [x] Run browser BiRefNet-lite on the set (WebGPU 1024, WebGPU 512, WASM 512).
 - [ ] Run Cloudflare Images `segment` on the set — blocked: no Images API scope.
 - [ ] Run remove.bg comparison — not done; no credits, free preview not automated.
@@ -24,7 +24,7 @@
 - [x] Write the early scorecard/verdict: `benchmark/results-2026-12-07.md`.
 - [x] Gate 1a decision: provisional pass.
 
-## Phase 2 — browser MVP (built, not deployed)
+## Phase 2 — browser MVP (built, deployed, public source)
 
 - [x] Scaffold `app/` (Vite + TypeScript, no framework).
 - [x] Inference Web Worker: 1024 WebGPU primary, 512 WebGPU fast path, 512 WASM fallback.
@@ -58,18 +58,13 @@
 - [ ] Browser matrix: Chrome/Edge/Firefox/Safari, desktop and phone.
 - [ ] Accessibility and Lighthouse pass.
 - [ ] Name/domain/trademark decision.
-- [ ] Public repo + launch checklist.
+- [ ] Launch checklist (repo is public; product launch still gated).
 
-## Later (only if Gate 1 passes and the app ships)
+## Later (only after Gate 1 and the launch checklist pass)
 
-- [ ] Scaffold app (Astro/React or Vite).
-- [ ] Model loader + cache + progress.
-- [ ] Web Worker + WebGPU/WASM.
-- [ ] Composite/download UI.
-- [ ] Deploy to Cloudflare Pages.
-- [ ] Mobile pass.
-- [ ] Server fallback (Gate 3).
-- [ ] Launch (Gate 4).
+- [ ] Server fallback (Gate 3) if real phones show a quality/speed gap.
+- [ ] Custom domain and public product launch (Gate 4).
+- [ ] Post-launch monitoring and maintenance.
 
 ## Not doing (v0.1)
 
@@ -79,8 +74,7 @@
 
 ## Blocked / questions
 
-- Name/domain.
-- Public repo timing (private until launch, by decision).
+- Name/domain and trademark check.
 - remove.bg comparison (no paid credits; not required for Gate 1a).
 - Real-device testing (no mid-range/low-end phones available yet).
 - Cloudflare Images `segment` benchmark (no Images API scope).
