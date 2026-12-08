@@ -2,9 +2,11 @@ import "./style.css";
 import { InferenceClient, chooseModes } from "./inference/client";
 import {
   canvasToBlob,
-  composeCutout,
+  cloneCanvas,
+  composeCutoutFromMask,
   downloadBlob,
   loadImageFile,
+  maskToCanvas,
   withBackground,
   type LoadedImage,
 } from "./lib/image";
@@ -38,10 +40,28 @@ const downloadWebp = $<HTMLButtonElement>("downloadWebp");
 const bgColor = $<HTMLInputElement>("bgColor");
 const deviceNote = $<HTMLDivElement>("deviceNote");
 const customSwatch = document.querySelector<HTMLElement>(".swatch.custom");
+const refineButton = $<HTMLButtonElement>("refine");
+const refineModal = $<HTMLDivElement>("refineEditor");
+const refineStage = $<HTMLDivElement>("refineStage");
+const refineFrame = $<HTMLDivElement>("refineFrame");
+const refineCanvas = $<HTMLCanvasElement>("refineCanvas");
+const brushCursor = $<HTMLDivElement>("brushCursor");
+const loupe = $<HTMLCanvasElement>("loupe");
+const brushKeep = $<HTMLButtonElement>("brushKeep");
+const brushErase = $<HTMLButtonElement>("brushErase");
+const brushSize = $<HTMLInputElement>("brushSize");
+const undoButton = $<HTMLButtonElement>("undo");
+const redoButton = $<HTMLButtonElement>("redo");
+const resetMaskButton = $<HTMLButtonElement>("resetMask");
+const refineDone = $<HTMLButtonElement>("refineDone");
+const refineCancel = $<HTMLButtonElement>("refineCancel");
 
 type CurrentResult = {
   image: LoadedImage;
   cutout: HTMLCanvasElement;
+  mask: HTMLCanvasElement;
+  baseMask: HTMLCanvasElement;
+  refined: boolean;
   mode: Mode;
   ms: number;
 };
@@ -56,6 +76,33 @@ let busy = false;
 let background: string | null = null;
 let preloadState: "idle" | "loading" | "ready" | "failed" = "idle";
 let deviceNoteBase = "";
+
+type BrushMode = "keep" | "erase";
+type BrushPoint = { x: number; y: number };
+type BrushStroke = {
+  mode: BrushMode;
+  radius: number;
+  points: BrushPoint[];
+};
+
+let refineOpen = false;
+let refineImage: LoadedImage | null = null;
+let refineBase: HTMLCanvasElement | null = null;
+let refineStart: HTMLCanvasElement | null = null;
+let refineMask: HTMLCanvasElement | null = null;
+let refineStrokes: BrushStroke[] = [];
+let refineHistory = -1;
+let refineActive: BrushStroke | null = null;
+let refineWasRefined = false;
+let refineResetToBase = false;
+let refinePointerId: number | null = null;
+let refineLastPoint: BrushPoint | null = null;
+let refineLastPointer: { clientX: number; clientY: number; pointerType: string } | null = null;
+let refineBrushMode: BrushMode = "keep";
+let refineBrushRadius = 44;
+let refineRenderQueued = false;
+let refineDirty = false;
+let refineReturnFocus: HTMLElement | null = null;
 
 const MAX_BYTES = 20 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -317,6 +364,7 @@ function friendlyError(error: unknown): string {
 function syncBusy() {
   downloadPng.disabled = busy || !current;
   downloadWebp.disabled = busy || !current;
+  refineButton.disabled = busy || !current;
   resetButton.disabled = busy;
   fileInput.disabled = busy;
   dropzone.setAttribute("aria-disabled", String(busy));
@@ -335,6 +383,10 @@ function releaseCanvases() {
   if (current) {
     current.cutout.width = 0;
     current.cutout.height = 0;
+    current.mask.width = 0;
+    current.mask.height = 0;
+    current.baseMask.width = 0;
+    current.baseMask.height = 0;
   }
 }
 
@@ -386,6 +438,469 @@ function setBackground(value: string | null) {
   );
 }
 
+function setCutoutCanvas(cutout: HTMLCanvasElement) {
+  cutoutCanvas.width = cutout.width;
+  cutoutCanvas.height = cutout.height;
+  cutoutCanvas.getContext("2d")?.drawImage(cutout, 0, 0);
+}
+
+function updateResultMeta() {
+  if (!current) {
+    resultMeta.textContent = "";
+    return;
+  }
+
+  const runtime = current.mode.endsWith("wasm") ? "CPU" : "WebGPU";
+  const refined = current.refined ? " · refined" : "";
+  resultMeta.textContent =
+    `${current.image.canvas.width}×${current.image.canvas.height} · ` +
+    `${(current.ms / 1000).toFixed(1)} s · ${MODELS[current.mode].label} · ${runtime}${refined}`;
+}
+
+function setBrushMode(mode: BrushMode) {
+  refineBrushMode = mode;
+  brushKeep.classList.toggle("primary", mode === "keep");
+  brushKeep.classList.toggle("secondary", mode !== "keep");
+  brushKeep.setAttribute("aria-pressed", String(mode === "keep"));
+  brushErase.classList.toggle("primary", mode === "erase");
+  brushErase.classList.toggle("secondary", mode !== "erase");
+  brushErase.setAttribute("aria-pressed", String(mode === "erase"));
+}
+
+function updateRefineHistoryButtons() {
+  undoButton.disabled = refineHistory < 0;
+  redoButton.disabled = refineHistory >= refineStrokes.length - 1;
+}
+
+function stampBrush(
+  mask: HTMLCanvasElement,
+  mode: BrushMode,
+  radius: number,
+  x: number,
+  y: number,
+) {
+  const ctx = mask.getContext("2d");
+  if (!ctx) return;
+
+  const r = Math.max(1, radius);
+  ctx.globalCompositeOperation = mode === "keep" ? "source-over" : "destination-out";
+
+  if (r < 2) {
+    ctx.fillStyle = "rgba(255, 255, 255, 1)";
+  } else {
+    const gradient = ctx.createRadialGradient(x, y, r * 0.6, x, y, r);
+    gradient.addColorStop(0, "rgba(255, 255, 255, 1)");
+    gradient.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = gradient;
+  }
+
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalCompositeOperation = "source-over";
+}
+
+function paintBrushSegment(
+  mask: HTMLCanvasElement,
+  stroke: BrushStroke,
+  from: BrushPoint,
+  to: BrushPoint,
+) {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const distance = Math.hypot(dx, dy);
+  const spacing = Math.max(1, stroke.radius * 0.18);
+  const steps = Math.max(1, Math.ceil(distance / spacing));
+
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    stampBrush(mask, stroke.mode, stroke.radius, from.x + dx * t, from.y + dy * t);
+  }
+}
+
+function queueRefineRender() {
+  if (refineRenderQueued) return;
+  refineRenderQueued = true;
+  requestAnimationFrame(() => {
+    refineRenderQueued = false;
+    renderRefinePreview();
+    if (refineLastPointer) updateLoupe(refineLastPointer);
+  });
+}
+
+function renderRefinePreview() {
+  if (!refineMask || !refineImage) return;
+
+  const width = refineMask.width;
+  const height = refineMask.height;
+  if (refineCanvas.width !== width || refineCanvas.height !== height) {
+    refineCanvas.width = width;
+    refineCanvas.height = height;
+  }
+
+  const ctx = refineCanvas.getContext("2d");
+  if (!ctx) return;
+
+  ctx.globalCompositeOperation = "source-over";
+  ctx.clearRect(0, 0, width, height);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(refineImage.canvas, 0, 0, width, height);
+  ctx.globalCompositeOperation = "destination-in";
+  ctx.drawImage(refineMask, 0, 0);
+  ctx.globalCompositeOperation = "source-over";
+}
+
+function replayRefine() {
+  if (!refineMask || !refineStart) return;
+
+  const ctx = refineMask.getContext("2d");
+  if (!ctx) return;
+
+  ctx.globalCompositeOperation = "source-over";
+  ctx.clearRect(0, 0, refineMask.width, refineMask.height);
+  ctx.drawImage(refineStart, 0, 0);
+
+  for (let i = 0; i <= refineHistory; i++) {
+    const stroke = refineStrokes[i];
+    if (!stroke || stroke.points.length === 0) continue;
+
+    stampBrush(refineMask, stroke.mode, stroke.radius, stroke.points[0].x, stroke.points[0].y);
+    for (let j = 1; j < stroke.points.length; j++) {
+      paintBrushSegment(refineMask, stroke, stroke.points[j - 1], stroke.points[j]);
+    }
+  }
+
+  updateRefineHistoryButtons();
+  queueRefineRender();
+}
+
+function refinePoint(event: PointerEvent): BrushPoint {
+  const rect = refineCanvas.getBoundingClientRect();
+  const width = refineMask?.width ?? 1;
+  const height = refineMask?.height ?? 1;
+  const x = ((event.clientX - rect.left) / Math.max(1, rect.width)) * width;
+  const y = ((event.clientY - rect.top) / Math.max(1, rect.height)) * height;
+  return {
+    x: Math.max(0, Math.min(width, x)),
+    y: Math.max(0, Math.min(height, y)),
+  };
+}
+
+function updateBrushCursor(position: { clientX: number; clientY: number; pointerType: string }) {
+  if (!refineOpen || position.pointerType === "touch") {
+    brushCursor.classList.add("hidden");
+    return;
+  }
+
+  const rect = refineCanvas.getBoundingClientRect();
+  const scale = rect.width / Math.max(1, refineCanvas.width);
+  const diameter = refineBrushRadius * 2 * scale;
+  brushCursor.style.width = `${diameter}px`;
+  brushCursor.style.height = `${diameter}px`;
+  brushCursor.style.left = `${position.clientX - rect.left}px`;
+  brushCursor.style.top = `${position.clientY - rect.top}px`;
+  brushCursor.classList.remove("hidden");
+}
+
+function updateLoupe(position: { clientX: number; clientY: number; pointerType: string }) {
+  if (
+    !refineOpen ||
+    !refineMask ||
+    position.pointerType !== "touch" ||
+    !refineActive
+  ) {
+    loupe.classList.add("hidden");
+    return;
+  }
+
+  const rect = refineCanvas.getBoundingClientRect();
+  if (rect.width === 0) return;
+
+  const scale = rect.width / Math.max(1, refineCanvas.width);
+  const x = (position.clientX - rect.left) / scale;
+  const y = (position.clientY - rect.top) / scale;
+  // Keep the brush comfortably inside the loupe, with extra context for
+  // small brushes. A fixed zoom made the default brush larger than the view.
+  // The source rectangle may cross the image edge; the browser clips it and
+  // leaves the blank margin, so the point under the finger stays centred.
+  const sourceSize = Math.max(96, refineBrushRadius * 4.4);
+  const sx = x - sourceSize / 2;
+  const sy = y - sourceSize / 2;
+
+  const ctx = loupe.getContext("2d");
+  if (!ctx) return;
+
+  ctx.clearRect(0, 0, loupe.width, loupe.height);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(refineCanvas, sx, sy, sourceSize, sourceSize, 0, 0, loupe.width, loupe.height);
+
+  const brushPx = (refineBrushRadius / sourceSize) * loupe.width;
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "rgba(20, 21, 15, 0.9)";
+  ctx.beginPath();
+  ctx.arc(loupe.width / 2, loupe.height / 2, brushPx, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
+  ctx.beginPath();
+  ctx.arc(loupe.width / 2, loupe.height / 2, brushPx, 0, Math.PI * 2);
+  ctx.stroke();
+
+  loupe.classList.remove("hidden");
+  const size = 140;
+  const margin = 10;
+  let left = position.clientX - size / 2;
+  let top = position.clientY - size - 44;
+  if (top < margin) top = position.clientY + 44;
+  left = Math.max(margin, Math.min(window.innerWidth - size - margin, left));
+  top = Math.max(margin, Math.min(window.innerHeight - size - margin, top));
+  loupe.style.left = `${left}px`;
+  loupe.style.top = `${top}px`;
+}
+
+function fitRefineFrame() {
+  if (!refineOpen || !refineImage) return;
+
+  const rect = refineStage.getBoundingClientRect();
+  const ratio = refineImage.canvas.width / refineImage.canvas.height;
+  const availableWidth = Math.max(1, rect.width - 16);
+  const availableHeight = Math.max(1, rect.height - 16);
+  const width = Math.min(availableWidth, availableHeight * ratio);
+  const height = width / ratio;
+
+  refineFrame.style.width = `${Math.floor(width)}px`;
+  refineFrame.style.height = `${Math.floor(height)}px`;
+}
+
+function setPageInert(value: boolean) {
+  for (const region of document.querySelectorAll<HTMLElement>(
+    ".skip-link, .site-header, main, .site-footer",
+  )) {
+    region.inert = value;
+  }
+}
+
+function openRefine() {
+  if (!current || busy || refineOpen) return;
+
+  refineImage = current.image;
+  refineBase = current.baseMask;
+  refineStart = cloneCanvas(current.mask);
+  refineMask = cloneCanvas(current.mask);
+  refineStrokes = [];
+  refineHistory = -1;
+  refineActive = null;
+  refinePointerId = null;
+  refineLastPoint = null;
+  refineLastPointer = null;
+  refineDirty = false;
+  refineWasRefined = current.refined;
+  refineResetToBase = false;
+  refineReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+  refineCanvas.width = refineMask.width;
+  refineCanvas.height = refineMask.height;
+  refineBrushRadius = Math.max(
+    18,
+    Math.round(Math.min(refineMask.width, refineMask.height) * 0.06),
+  );
+  brushSize.value = String(refineBrushRadius);
+
+  setBrushMode("keep");
+  updateRefineHistoryButtons();
+  refineModal.classList.remove("hidden");
+  setPageInert(true);
+  document.body.classList.add("refining");
+  refineOpen = true;
+
+  requestAnimationFrame(() => {
+    fitRefineFrame();
+    renderRefinePreview();
+    brushKeep.focus();
+  });
+}
+
+function closeRefine() {
+  if (!refineOpen) return;
+
+  refineOpen = false;
+  refineModal.classList.add("hidden");
+  setPageInert(false);
+  document.body.classList.remove("refining");
+  refineActive = null;
+  refinePointerId = null;
+  refineLastPoint = null;
+  refineLastPointer = null;
+  brushCursor.classList.add("hidden");
+  loupe.classList.add("hidden");
+
+  refineMask = null;
+  refineStart = null;
+  refineBase = null;
+  refineImage = null;
+  refineStrokes = [];
+  refineHistory = -1;
+
+  refineReturnFocus?.focus();
+  refineReturnFocus = null;
+}
+
+function applyRefine() {
+  if (!current || !refineMask) return;
+
+  if (!refineDirty) {
+    closeRefine();
+    return;
+  }
+
+  const mask = cloneCanvas(refineMask);
+  const cutout = composeCutoutFromMask(current.image.canvas, mask);
+
+  current.mask.width = 0;
+  current.mask.height = 0;
+  current.cutout.width = 0;
+  current.cutout.height = 0;
+
+  current.mask = mask;
+  current.cutout = cutout;
+  current.refined = refineResetToBase
+    ? false
+    : refineHistory >= 0
+      ? true
+      : refineWasRefined;
+
+  setCutoutCanvas(cutout);
+  updateResultMeta();
+  closeRefine();
+}
+
+function resetRefineMask() {
+  if (!refineMask || !refineBase) return;
+
+  if (refineStart) {
+    refineStart.width = 0;
+    refineStart.height = 0;
+  }
+  refineStart = cloneCanvas(refineBase);
+  refineStrokes = [];
+  refineHistory = -1;
+  refineActive = null;
+  refineDirty = true;
+  refineResetToBase = true;
+
+  const ctx = refineMask.getContext("2d");
+  if (ctx) {
+    ctx.globalCompositeOperation = "source-over";
+    ctx.clearRect(0, 0, refineMask.width, refineMask.height);
+    ctx.drawImage(refineStart, 0, 0);
+  }
+
+  updateRefineHistoryButtons();
+  queueRefineRender();
+}
+
+function undoRefine() {
+  if (!refineOpen || refineActive || refineHistory < 0) return;
+  refineHistory -= 1;
+  refineDirty = true;
+  replayRefine();
+}
+
+function redoRefine() {
+  if (!refineOpen || refineActive || refineHistory >= refineStrokes.length - 1) return;
+  refineHistory += 1;
+  refineDirty = true;
+  replayRefine();
+}
+
+function handleRefinePointerDown(event: PointerEvent) {
+  if (!refineOpen || !refineMask || refinePointerId !== null) return;
+  if (event.pointerType === "mouse" && event.button !== 0) return;
+
+  event.preventDefault();
+  refinePointerId = event.pointerId;
+  try {
+    refineCanvas.setPointerCapture(event.pointerId);
+  } catch {
+    // Some browsers reject capture if the pointer ended before this handler.
+  }
+
+  const position = {
+    clientX: event.clientX,
+    clientY: event.clientY,
+    pointerType: event.pointerType,
+  };
+  refineLastPointer = position;
+  const point = refinePoint(event);
+  const stroke: BrushStroke = {
+    mode: refineBrushMode,
+    radius: refineBrushRadius,
+    points: [point],
+  };
+
+  refineStrokes = refineStrokes.slice(0, refineHistory + 1);
+  refineStrokes.push(stroke);
+  refineHistory = refineStrokes.length - 1;
+  refineActive = stroke;
+  refineLastPoint = point;
+  refineDirty = true;
+  refineResetToBase = false;
+
+  stampBrush(refineMask, stroke.mode, stroke.radius, point.x, point.y);
+  updateBrushCursor(position);
+  updateLoupe(position);
+  updateRefineHistoryButtons();
+  queueRefineRender();
+}
+
+function handleRefinePointerMove(event: PointerEvent) {
+  if (!refineOpen || !refineMask) return;
+
+  const position = {
+    clientX: event.clientX,
+    clientY: event.clientY,
+    pointerType: event.pointerType,
+  };
+  refineLastPointer = position;
+  updateBrushCursor(position);
+  updateLoupe(position);
+
+  if (event.pointerId !== refinePointerId || !refineActive) return;
+
+  const point = refinePoint(event);
+  if (
+    refineLastPoint &&
+    Math.hypot(point.x - refineLastPoint.x, point.y - refineLastPoint.y) <
+      Math.max(0.75, refineBrushRadius * 0.08)
+  ) {
+    return;
+  }
+
+  if (refineLastPoint) {
+    paintBrushSegment(refineMask, refineActive, refineLastPoint, point);
+  }
+  refineActive.points.push(point);
+  refineLastPoint = point;
+  queueRefineRender();
+}
+
+function endRefineStroke(event: PointerEvent) {
+  if (event.pointerId !== refinePointerId) return;
+
+  if (refineCanvas.hasPointerCapture(event.pointerId)) {
+    refineCanvas.releasePointerCapture(event.pointerId);
+  }
+  refinePointerId = null;
+  refineActive = null;
+  refineLastPoint = null;
+
+  if (event.pointerType !== "mouse") {
+    brushCursor.classList.add("hidden");
+    loupe.classList.add("hidden");
+  }
+}
+
 async function runInference(image: LoadedImage) {
   hideError();
   showProgress("Preparing the model…");
@@ -403,19 +918,24 @@ async function runInference(image: LoadedImage) {
       );
     });
 
-    const cutout = composeCutout(image.canvas, result.mask, result.width, result.height);
-    cutoutCanvas.width = cutout.width;
-    cutoutCanvas.height = cutout.height;
-    cutoutCanvas.getContext("2d")?.drawImage(cutout, 0, 0);
+    const mask = maskToCanvas(result.mask, result.width, result.height);
+    const cutout = composeCutoutFromMask(image.canvas, mask);
+    setCutoutCanvas(cutout);
 
-    current = { image, cutout, mode: result.mode, ms: result.ms };
-    const runtime = result.mode.endsWith("wasm") ? "CPU" : "WebGPU";
+    current = {
+      image,
+      cutout,
+      mask,
+      baseMask: cloneCanvas(mask),
+      refined: false,
+      mode: result.mode,
+      ms: result.ms,
+    };
+
     console.info(
       `[bgcut] ${MODELS[result.mode].label}: preprocess ${result.preprocessMs} ms, model ${result.modelMs} ms, total ${result.ms} ms`,
     );
-    resultMeta.textContent = `${image.canvas.width}×${image.canvas.height} · ${(
-      result.ms / 1000
-    ).toFixed(1)} s · ${MODELS[result.mode].label} · ${runtime}`;
+    updateResultMeta();
 
     if (preloadState !== "ready") {
       preloadState = "ready";
@@ -430,7 +950,9 @@ async function runInference(image: LoadedImage) {
 }
 
 async function handleFile(file: File) {
-  if (busy) return;
+  // Dropping or pasting while the refine editor is open would replace the
+  // image behind it and lose the strokes. Ignore the file instead.
+  if (busy || refineOpen) return;
 
   if (!ALLOWED_TYPES.has(file.type)) {
     showError("Choose a JPG, PNG, or WebP image.");
@@ -488,6 +1010,7 @@ async function retry() {
 
 function reset() {
   if (busy) return;
+  if (refineOpen) closeRefine();
 
   releaseCanvases();
   activeImage = null;
@@ -644,6 +1167,57 @@ retryButton.addEventListener("click", () => void retry());
 dismissReload.addEventListener("click", () => reloadNotice.classList.add("hidden"));
 downloadPng.addEventListener("click", () => void download("png"));
 downloadWebp.addEventListener("click", () => void download("webp"));
+
+refineButton.addEventListener("click", openRefine);
+refineCancel.addEventListener("click", closeRefine);
+refineDone.addEventListener("click", applyRefine);
+resetMaskButton.addEventListener("click", resetRefineMask);
+brushKeep.addEventListener("click", () => setBrushMode("keep"));
+brushErase.addEventListener("click", () => setBrushMode("erase"));
+undoButton.addEventListener("click", undoRefine);
+redoButton.addEventListener("click", redoRefine);
+brushSize.addEventListener("input", () => {
+  refineBrushRadius = Number(brushSize.value);
+  if (refineLastPointer) updateBrushCursor(refineLastPointer);
+});
+
+refineCanvas.addEventListener("pointerdown", handleRefinePointerDown);
+refineCanvas.addEventListener("pointermove", handleRefinePointerMove);
+refineCanvas.addEventListener("pointerup", endRefineStroke);
+refineCanvas.addEventListener("pointercancel", endRefineStroke);
+refineCanvas.addEventListener("lostpointercapture", (event) => {
+  if (event.pointerId === refinePointerId) {
+    refinePointerId = null;
+    refineActive = null;
+    refineLastPoint = null;
+  }
+});
+refineCanvas.addEventListener("pointerleave", () => {
+  if (refinePointerId !== null) return;
+  brushCursor.classList.add("hidden");
+  loupe.classList.add("hidden");
+  refineLastPointer = null;
+});
+
+window.addEventListener("resize", () => {
+  if (refineOpen) fitRefineFrame();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (!refineOpen) return;
+
+  if (event.key === "Escape") {
+    event.preventDefault();
+    closeRefine();
+    return;
+  }
+
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z") {
+    event.preventDefault();
+    if (event.shiftKey) redoRefine();
+    else undoRefine();
+  }
+});
 
 syncBusy();
 showInterruptedLoadNotice();

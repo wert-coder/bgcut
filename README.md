@@ -24,6 +24,8 @@ CC0, via Wikimedia Commons.*
   mobile/fast mode, or 512 px on WASM when WebGPU is unavailable.
 - Previews the cutout on a checkerboard, a solid colour, or the original image
   with a compare slider.
+- Refines the automatic cutout with a Keep/Erase brush, undo/redo, and reset to
+  the AI mask. Edits stay on-device and are used by the export.
 - Downloads a transparent PNG or WebP. Background colours are baked into the
   export.
 - Keeps the image on your device. There is no upload endpoint, account,

@@ -60,7 +60,11 @@ flowchart LR
 4. **Postprocess:** sigmoid → 8-bit mask → resize to the original dimensions.
 5. **Composite:** canvas: original RGB + alpha; preview on checkerboard; export
    PNG/WebP. Composite/download at full resolution, not the preview size.
-6. **Cache:** Transformers.js caches model files in the browser (Cache API).
+6. **Refine (optional):** the mask stays as a canvas. Keep paints white with
+   `source-over`; Erase paints with `destination-out`. Strokes are replayed on
+   undo/redo, then the full-resolution cutout is rebuilt from the edited mask.
+   No extra model, upload, or worker round-trip.
+7. **Cache:** Transformers.js caches model files in the browser (Cache API).
    Show download progress from the progress callback; pin model revisions.
 
 ### Model variants

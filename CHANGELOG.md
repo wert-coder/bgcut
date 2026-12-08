@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- Refine editor: a mask-based Keep/Erase brush with adjustable size, undo/redo,
+  reset to the AI mask, a touch magnifier, and full-resolution export. It adds no
+  model download, upload, or server work; the existing mask canvas is edited
+  locally. The 50-image quality gate still scores the raw model output.
+
 ### Fixed
 
 - Mobile: tapping the dropzone no longer starts the 98–192 MB model download

@@ -123,6 +123,7 @@
             </div>
 
             <div class="actions">
+              <button id="refine" class="button secondary" type="button" disabled>Refine</button>
               <button id="reset" class="button ghost" type="button">New image</button>
               <button id="downloadWebp" class="button secondary" type="button" disabled>WebP</button>
               <button id="downloadPng" class="button primary" type="button" disabled>Download PNG</button>
@@ -249,6 +250,49 @@
         <a href="#tool">Back to the tool</a>
       </nav>
     </footer>
+
+    <div id="refineEditor" class="refine hidden" role="dialog" aria-modal="true" aria-labelledby="refineTitle">
+      <div class="refine-shell">
+        <header class="refine-head">
+          <div>
+            <p class="eyebrow">On-device edit</p>
+            <h2 id="refineTitle">Refine cutout</h2>
+          </div>
+          <button id="refineCancel" class="button ghost" type="button">Cancel</button>
+        </header>
+
+        <div id="refineStage" class="refine-stage">
+          <div id="refineFrame" class="refine-frame checker">
+            <canvas id="refineCanvas" aria-label="Cutout being refined"></canvas>
+            <div id="brushCursor" class="brush-cursor hidden" aria-hidden="true"></div>
+          </div>
+          <canvas id="loupe" class="loupe hidden" width="180" height="180" aria-hidden="true"></canvas>
+        </div>
+
+        <div class="refine-controls">
+          <div class="refine-tools" role="group" aria-label="Brush mode">
+            <button id="brushKeep" class="button primary" type="button" aria-pressed="true">Keep</button>
+            <button id="brushErase" class="button secondary" type="button" aria-pressed="false">Erase</button>
+          </div>
+
+          <label class="brush-size" for="brushSize">
+            <span>Brush size</span>
+            <input id="brushSize" type="range" min="6" max="160" step="2" value="44" />
+          </label>
+
+          <div class="refine-actions">
+            <button id="undo" class="button ghost" type="button" disabled>Undo</button>
+            <button id="redo" class="button ghost" type="button" disabled>Redo</button>
+            <button id="resetMask" class="button ghost" type="button">Reset to AI</button>
+            <button id="refineDone" class="button primary" type="button">Done</button>
+          </div>
+        </div>
+
+        <p class="refine-hint">
+          Paint over the cutout to keep or erase parts. Everything stays on your device.
+        </p>
+      </div>
+    </div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

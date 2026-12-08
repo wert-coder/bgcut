@@ -50,6 +50,16 @@
       policy, issue templates, and a pre-release tag. The Pages deployment stays
       `noindex` until the product gates pass.
 
+## Post-MVP — refine editor (built, device testing pending)
+
+- [x] Keep/Erase brush over the existing mask, adjustable size.
+- [x] Undo/redo, reset to the AI mask, and full-resolution export from the edited mask.
+- [x] Touch-first dialog with a magnifier loupe; mouse and keyboard shortcuts.
+- [x] Smoke coverage for erase, undo, apply, and refined export.
+- [ ] Pinch zoom/pan for precise touch editing.
+- [ ] Feather slider and edge-aware refinement.
+- [ ] Test the editor on a real phone once the model-loading crash is understood.
+
 ## Next (before launch)
 
 - [ ] Assemble the 50-image licensed set (source, author, license per image).

@@ -44,7 +44,12 @@ model is never loaded into WASM; it runs out of memory there.
    it, sigmoids the logits, and posts a grayscale mask back.
 4. `src/main.ts` resizes the mask over the original image, composites it onto a
    canvas, and drives the checkerboard, background colours, compare slider, and
-   downloads.
+   downloads. The mask is kept as a canvas so the Refine editor can paint into it
+   directly with Canvas 2D compositing (`source-over` to keep,
+   `destination-out` to erase) without re-running the model.
+5. Refine strokes are stored as points, not pixels. Undo/redo replays the strokes
+   from the last applied mask, so history stays small even for a 1024 px mask.
+   Done rebuilds the full-resolution cutout from the edited mask.
 
 Model repositories and revisions are pinned in `src/lib/model.ts`. The weights
 come from the Hugging Face CDN on first use and are cached by the browser. ONNX
@@ -64,7 +69,8 @@ npm run smoke
 
 Verified paths on the desktop test machine (Chromium): 1024 WebGPU, 512 WebGPU
 (`?mode=fast`), 512 WASM (`?mode=cpu`), a 3000×4500 input, mobile emulation, an
-invalid file, warm cache, compare slider, background swatches, and download.
+invalid file, warm cache, compare slider, background swatches, refine brush
+(erase, undo, apply), and download.
 
 The benchmark sample images are not committed. Set `SAMPLE` to any JPG/PNG/WebP
 with a clear subject before running; the default path only works in a checkout
@@ -153,6 +159,8 @@ custom domain can be attached to the project later without changing the app.
 - 1024 WebGPU takes roughly 4–10 s per image depending on the machine; the 512
   WASM fallback is slower.
 - Output is capped at 4096 px on the long edge.
+- The Refine editor has no pinch zoom or pan yet; on touch, precision relies on
+  the magnifier loupe.
 - Real mid-range and low-end phones are not tested yet; mobile has only been
   emulated.
 - Quality has passed a six-image provisional gate, not the full 50-image blind

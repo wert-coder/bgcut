@@ -57,14 +57,44 @@ export async function loadImageFile(file: File): Promise<LoadedImage> {
 }
 
 /**
- * Apply the model mask as alpha, using canvas compositing rather than a
- * per-pixel JS loop. The mask is scaled once to the full image size.
+ * Turn a single-channel mask into a canvas whose alpha is the mask. The RGB
+ * channels stay black; only alpha matters when the mask is composited.
  */
-export function composeCutout(
-  original: HTMLCanvasElement,
+export function maskToCanvas(
   mask: Uint8Array,
-  maskWidth: number,
-  maskHeight: number,
+  width: number,
+  height: number,
+): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas 2D is not available in this browser.");
+
+  const image = ctx.createImageData(width, height);
+  for (let i = 0; i < mask.length; i++) {
+    image.data[i * 4 + 3] = mask[i];
+  }
+  ctx.putImageData(image, 0, 0);
+  return canvas;
+}
+
+export function cloneCanvas(source: HTMLCanvasElement): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = source.width;
+  canvas.height = source.height;
+  canvas.getContext("2d")?.drawImage(source, 0, 0);
+  return canvas;
+}
+
+/**
+ * Composite the original image through an editable alpha mask. The mask
+ * canvas is reused by both the initial cutout and the refine editor.
+ */
+export function composeCutoutFromMask(
+  original: HTMLCanvasElement,
+  mask: HTMLCanvasElement,
 ): HTMLCanvasElement {
   const width = original.width;
   const height = original.height;
@@ -76,23 +106,10 @@ export function composeCutout(
   if (!ctx) throw new Error("Canvas 2D is not available in this browser.");
 
   ctx.drawImage(original, 0, 0);
-
-  const maskCanvas = document.createElement("canvas");
-  maskCanvas.width = maskWidth;
-  maskCanvas.height = maskHeight;
-  const maskCtx = maskCanvas.getContext("2d");
-  if (!maskCtx) throw new Error("Canvas 2D is not available in this browser.");
-
-  const maskImage = maskCtx.createImageData(maskWidth, maskHeight);
-  for (let i = 0; i < mask.length; i++) {
-    maskImage.data[i * 4 + 3] = mask[i];
-  }
-  maskCtx.putImageData(maskImage, 0, 0);
-
   ctx.globalCompositeOperation = "destination-in";
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(maskCanvas, 0, 0, width, height);
+  ctx.drawImage(mask, 0, 0, width, height);
   ctx.globalCompositeOperation = "source-over";
 
   return output;

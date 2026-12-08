@@ -229,6 +229,94 @@ console.log("Download:", suggested, bytes, "bytes");
 check(bytes > 10_000, "downloaded PNG is non-trivial");
 check(suggested.endsWith("-bgcut.png"), "download filename looks right");
 
+// Refine editor: erase a patch, undo it, then erase again and apply.
+console.log("Checking the refine editor…");
+await page.locator("#refine").click();
+await page.waitForFunction(
+  () => !document.getElementById("refineEditor")?.classList.contains("hidden"),
+  null,
+  { timeout: 5_000 },
+);
+// The preview is painted on the next animation frame; wait for real pixels
+// before looking for an opaque point.
+await page.waitForFunction(
+  () => {
+    const canvas = document.getElementById("refineCanvas");
+    if (!(canvas instanceof HTMLCanvasElement) || canvas.width === 0) return false;
+    const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+    for (let i = 3; i < data.length; i += 64) {
+      if (data[i] > 245) return true;
+    }
+    return false;
+  },
+  null,
+  { timeout: 5_000, polling: 100 },
+);
+const refinePoint = await page.evaluate(() => {
+  const canvas = document.getElementById("refineCanvas");
+  if (!(canvas instanceof HTMLCanvasElement)) return null;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  const rect = canvas.getBoundingClientRect();
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2;
+  for (let radius = 0; radius < Math.min(canvas.width, canvas.height) / 2; radius += 6) {
+    for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 16) {
+      const x = Math.round(cx + Math.cos(angle) * radius);
+      const y = Math.round(cy + Math.sin(angle) * radius);
+      if (x < 2 || y < 2 || x >= canvas.width - 2 || y >= canvas.height - 2) continue;
+      if (data[(y * canvas.width + x) * 4 + 3] > 245) {
+        return {
+          maskX: x,
+          maskY: y,
+          width: canvas.width,
+          height: canvas.height,
+          clientX: rect.left + (x / canvas.width) * rect.width,
+          clientY: rect.top + (y / canvas.height) * rect.height,
+        };
+      }
+    }
+  }
+  return null;
+});
+check(Boolean(refinePoint), "refine editor opens on an opaque cutout");
+
+await page.locator("#brushErase").click();
+await page.mouse.move(refinePoint.clientX, refinePoint.clientY);
+await page.mouse.down();
+await page.mouse.move(refinePoint.clientX + 24, refinePoint.clientY, { steps: 6 });
+await page.mouse.up();
+await page.waitForTimeout(250);
+const refineAlpha = () =>
+  page.evaluate(([x, y]) => {
+    const canvas = document.getElementById("refineCanvas");
+    return canvas.getContext("2d").getImageData(x, y, 1, 1).data[3];
+  }, [refinePoint.maskX, refinePoint.maskY]);
+check((await refineAlpha()) < 5, "erase brush clears the mask");
+
+await page.locator("#undo").click();
+await page.waitForTimeout(250);
+check((await refineAlpha()) > 200, "undo restores the mask");
+
+await page.mouse.move(refinePoint.clientX, refinePoint.clientY);
+await page.mouse.down();
+await page.mouse.move(refinePoint.clientX + 24, refinePoint.clientY, { steps: 6 });
+await page.mouse.up();
+await page.waitForTimeout(250);
+await page.locator("#refineDone").click();
+await page.waitForTimeout(400);
+const refinedMeta = await page.locator("#resultMeta").textContent();
+const refinedCutoutAlpha = await page.evaluate(([mx, my, mw, mh]) => {
+  const canvas = document.getElementById("cutoutCanvas");
+  const x = Math.round((mx / mw) * canvas.width);
+  const y = Math.round((my / mh) * canvas.height);
+  return canvas.getContext("2d").getImageData(x, y, 1, 1).data[3];
+}, [refinePoint.maskX, refinePoint.maskY, refinePoint.width, refinePoint.height]);
+check(Boolean(refinedMeta?.includes("refined")), "applying the edit marks the result as refined");
+check(refinedCutoutAlpha < 5, "the applied mask is used by the cutout");
+await page.screenshot({ path: path.join(OUT, "smoke-03b-refined.png"), fullPage: true });
+
 // Optional warm second run: the model stays loaded across images.
 let warmMeta = null;
 if (process.env.REPEAT !== "1") {
