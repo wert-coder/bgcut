@@ -11,6 +11,9 @@
 
 ### Fixed
 
+- The refine loupe now keeps the point under the finger centred on photos that
+  are not square, including near the image edges, and the brush outline matches
+  its on-screen footprint.
 - Mobile: tapping the dropzone no longer starts the 98–192 MB model download
   while the phone's photo picker is open. That could make the browser discard the
   tab and reload the page, losing the chosen photo. The model now starts only
