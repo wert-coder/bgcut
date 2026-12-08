@@ -594,10 +594,12 @@ function updateBrushCursor(position: { clientX: number; clientY: number; pointer
   }
 
   const rect = refineCanvas.getBoundingClientRect();
-  const scale = rect.width / Math.max(1, refineCanvas.width);
-  const diameter = refineBrushRadius * 2 * scale;
-  brushCursor.style.width = `${diameter}px`;
-  brushCursor.style.height = `${diameter}px`;
+  const diameterX =
+    refineBrushRadius * 2 * (rect.width / Math.max(1, refineCanvas.width));
+  const diameterY =
+    refineBrushRadius * 2 * (rect.height / Math.max(1, refineCanvas.height));
+  brushCursor.style.width = `${diameterX}px`;
+  brushCursor.style.height = `${diameterY}px`;
   brushCursor.style.left = `${position.clientX - rect.left}px`;
   brushCursor.style.top = `${position.clientY - rect.top}px`;
   brushCursor.classList.remove("hidden");
@@ -615,36 +617,56 @@ function updateLoupe(position: { clientX: number; clientY: number; pointerType: 
   }
 
   const rect = refineCanvas.getBoundingClientRect();
-  if (rect.width === 0) return;
+  if (rect.width === 0 || rect.height === 0) return;
 
-  const scale = rect.width / Math.max(1, refineCanvas.width);
-  const x = (position.clientX - rect.left) / scale;
-  const y = (position.clientY - rect.top) / scale;
-  // Keep the brush comfortably inside the loupe, with extra context for
-  // small brushes. A fixed zoom made the default brush larger than the view.
-  // The source rectangle may cross the image edge; the browser clips it and
-  // leaves the blank margin, so the point under the finger stays centred.
-  const sourceSize = Math.max(96, refineBrushRadius * 4.4);
-  const sx = x - sourceSize / 2;
-  const sy = y - sourceSize / 2;
+  const canvasWidth = Math.max(1, refineCanvas.width);
+  const canvasHeight = Math.max(1, refineCanvas.height);
+  const scaleX = rect.width / canvasWidth;
+  const scaleY = rect.height / canvasHeight;
+
+  // The mask canvas is square but the photo can have any aspect, so the
+  // loupe works in screen space: show a square region as displayed, with the
+  // point under the finger at its centre. Both axis scales are needed so the
+  // magnified image and the brush shape stay true at every aspect ratio.
+  const brushScreenX = refineBrushRadius * 2 * scaleX;
+  const brushScreenY = refineBrushRadius * 2 * scaleY;
+  const screenSize = Math.max(96, Math.max(brushScreenX, brushScreenY) * 2.2);
+  const loupeScale = loupe.width / screenSize;
+  const offsetX = (position.clientX - rect.left - screenSize / 2) * loupeScale;
+  const offsetY = (position.clientY - rect.top - screenSize / 2) * loupeScale;
 
   const ctx = loupe.getContext("2d");
   if (!ctx) return;
 
   ctx.clearRect(0, 0, loupe.width, loupe.height);
   ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(refineCanvas, sx, sy, sourceSize, sourceSize, 0, 0, loupe.width, loupe.height);
 
-  const brushPx = (refineBrushRadius / sourceSize) * loupe.width;
+  // Draw the whole canvas, offset so the finger is centred. The destination
+  // may extend past the loupe near an edge; the browser clips that correctly,
+  // while an out-of-bounds source rectangle would be clamped and shift.
+  ctx.drawImage(
+    refineCanvas,
+    0,
+    0,
+    canvasWidth,
+    canvasHeight,
+    -offsetX,
+    -offsetY,
+    rect.width * loupeScale,
+    rect.height * loupeScale,
+  );
+
+  const brushRx = refineBrushRadius * scaleX * loupeScale;
+  const brushRy = refineBrushRadius * scaleY * loupeScale;
   ctx.lineWidth = 4;
   ctx.strokeStyle = "rgba(20, 21, 15, 0.9)";
   ctx.beginPath();
-  ctx.arc(loupe.width / 2, loupe.height / 2, brushPx, 0, Math.PI * 2);
+  ctx.ellipse(loupe.width / 2, loupe.height / 2, brushRx, brushRy, 0, 0, Math.PI * 2);
   ctx.stroke();
   ctx.lineWidth = 2;
   ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
   ctx.beginPath();
-  ctx.arc(loupe.width / 2, loupe.height / 2, brushPx, 0, Math.PI * 2);
+  ctx.ellipse(loupe.width / 2, loupe.height / 2, brushRx, brushRy, 0, 0, Math.PI * 2);
   ctx.stroke();
 
   loupe.classList.remove("hidden");
@@ -734,6 +756,15 @@ function closeRefine() {
   refineLastPointer = null;
   brushCursor.classList.add("hidden");
   loupe.classList.add("hidden");
+
+  // Release the working canvases instead of waiting for GC; each 1024 px
+  // canvas is 4 MB, which matters on memory-constrained phones.
+  for (const canvas of [refineMask, refineStart, refineCanvas]) {
+    if (canvas) {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+  }
 
   refineMask = null;
   refineStart = null;
