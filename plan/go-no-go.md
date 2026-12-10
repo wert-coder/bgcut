@@ -51,7 +51,16 @@ ready before the first image on desktop, but the warm <5 s target is still not
 met under test load, so Gate 2 stays open. A fresh profile takes ~42 s wall for
 the 123 MB model, the runtime, and the first cutout. The 512 WASM path is 9–11 s
 under load. A 3000×4500 input completes without OOM. Mobile is emulated, not
-real; Firefox/Safari are untested.
+real.
+
+**Measured 2026-12-10:** warm 1024 WebGPU steadied at 8.3–8.6 s over five runs
+(median 8.4 s, min 8.3 s, max 8.6 s), so the <5 s desktop target is not close on
+this desktop test machine. Browser matrix: Chromium desktop/mobile and the forced CPU path pass;
+Firefox 159 passes on 512 CPU; WebKit 27.2 passes on 512 WebGPU after its 1024
+WebGPU session fails at output-buffer download. Firefox WebGPU cannot run the
+model under ONNX Runtime Web, so Firefox now skips the 221 MB of unusable WebGPU
+downloads. Real Safari and real phones are still untested; see
+`plan/browser-matrix-2026-12-10.md`.
 
 **Adjust if:** mobile fails → 512 model, server fallback, or "desktop recommended."
 **No-go if:** no target device can produce a usable result.
@@ -98,3 +107,5 @@ real; Firefox/Safari are untested.
 | 2026-12-07 | mobile preload fix | shipped | tap no longer starts the model before the picker; load starts after file selection; reload notice added |
 | 2026-12-07 | 1 (full 50) | pending | needs 50 images, 2 blind reviewers, real phones |
 | 2026-12-07 | 3 | pending | server fallback deferred; browser path works without it |
+| 2026-12-10 | 2 (timing) | still open | warm 1024 WebGPU 8.3–8.6 s over five runs, median 8.4 s; <5 s not met on the desktop test machine |
+| 2026-12-10 | 2 (browser matrix) | partial | Chromium desktop/mobile, Firefox 512 CPU, WebKit 512 WebGPU pass; Firefox WebGPU unsupported by ORT and now skipped; real Safari/phones pending |

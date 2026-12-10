@@ -201,8 +201,9 @@ function updateDeviceNote(plan: Mode[]) {
         break;
       case "512-wasm":
         tone = "slow";
-        text =
-          "No WebGPU — using the CPU fallback. It works, but it is slower and softer on fine edges.";
+        text = /Firefox\//.test(navigator.userAgent)
+          ? "Firefox WebGPU isn't supported by the model runtime yet — using the CPU fallback. It is slower and softer on fine edges."
+          : "No WebGPU — using the CPU fallback. It works, but it is slower and softer on fine edges.";
         break;
       default:
         text = "Checking what this browser can do…";

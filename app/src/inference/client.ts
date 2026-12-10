@@ -241,6 +241,12 @@ export async function chooseModes(): Promise<Mode[]> {
   if (requested === "cpu" || requested === "wasm") return ["512-wasm"];
   if (requested === "fast") return ["512-webgpu", "512-wasm"];
 
+  // ONNX Runtime Web's WebGPU backend does not support Firefox yet. Both the
+  // 1024 and 512 WebGPU models fail at inference there, so going through them
+  // would first download two unusable models (221 MB) before the CPU fallback.
+  // Firefox's explicit ?mode=fast still overrides this for future testing.
+  if (/Firefox\//.test(navigator.userAgent)) return ["512-wasm"];
+
   const gpu = (navigator as Navigator & {
     gpu?: { requestAdapter(): Promise<unknown | null> };
   }).gpu;

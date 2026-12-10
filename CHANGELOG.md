@@ -11,6 +11,10 @@
 
 ### Fixed
 
+- Firefox now goes straight to the CPU model instead of downloading the 1024
+  and 512 WebGPU models first. ONNX Runtime Web's WebGPU backend fails at
+  inference on Firefox, so the old path wasted 221 MB before falling back. The
+  device note explains the fallback; `?mode=fast` still forces WebGPU for testing.
 - The refine loupe now keeps the point under the finger centred on photos that
   are not square, including near the image edges, and the brush outline matches
   its on-screen footprint.

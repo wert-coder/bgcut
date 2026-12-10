@@ -68,7 +68,10 @@
 - [ ] Reduce phone memory pressure: reuse the original and display canvases
       instead of keeping duplicate full-resolution copies, then retest the
       affected phone in fast mode.
-- [ ] Browser matrix: Chrome/Edge/Firefox/Safari, desktop and phone.
+- [ ] Browser matrix: Chrome/Edge/Firefox/Safari, desktop and phone. Desktop
+      Chromium, Firefox, and WebKit are done; real Safari needs Allow Remote
+      Automation enabled; real phones remain. See
+      `plan/browser-matrix-2026-12-10.md`.
 - [ ] Accessibility and Lighthouse pass.
 - [ ] Name/domain/trademark decision.
 - [ ] Launch checklist (repo is public; product launch still gated).
