@@ -65,6 +65,9 @@
 - [ ] Assemble the 50-image licensed set (source, author, license per image).
 - [ ] Run the 50-image blind gate with two reviewers.
 - [ ] Fix any quality failures the gate exposes.
+- [ ] Reduce phone memory pressure: reuse the original and display canvases
+      instead of keeping duplicate full-resolution copies, then retest the
+      affected phone in fast mode.
 - [ ] Browser matrix: Chrome/Edge/Firefox/Safari, desktop and phone.
 - [ ] Accessibility and Lighthouse pass.
 - [ ] Name/domain/trademark decision.
