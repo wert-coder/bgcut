@@ -28,6 +28,7 @@ const progressText = $<HTMLSpanElement>("progressText");
 const progressPct = $<HTMLSpanElement>("progressPct");
 const progressBar = $<HTMLDivElement>("progressBar");
 const progressNote = $<HTMLParagraphElement>("progressNote");
+const progressNoteDefault = progressNote.textContent?.trim() ?? "";
 const errorBox = $<HTMLDivElement>("error");
 const errorText = $<HTMLParagraphElement>("errorText");
 const reloadNotice = $<HTMLDivElement>("reloadNotice");
@@ -76,6 +77,9 @@ let busy = false;
 let background: string | null = null;
 let preloadState: "idle" | "loading" | "ready" | "failed" = "idle";
 let deviceNoteBase = "";
+// Set when the last file was rejected before decoding, so "Try again" opens
+// the picker instead of re-running inference on the image already on screen.
+let retryPickFile = false;
 
 type BrushMode = "keep" | "erase";
 type BrushPoint = { x: number; y: number };
@@ -106,6 +110,19 @@ let refineReturnFocus: HTMLElement | null = null;
 
 const MAX_BYTES = 20 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const ALLOWED_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp"]);
+
+/**
+ * Some apps and file managers hand over a file with an empty MIME type even
+ * though it is a normal JPEG or PNG. Accept those when the extension is known;
+ * the decoder still validates the actual bytes.
+ */
+function isAllowedImage(file: File): boolean {
+  if (ALLOWED_TYPES.has(file.type)) return true;
+  if (file.type) return false;
+  const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
+  return ALLOWED_EXTENSIONS.has(extension);
+}
 
 /**
  * A tab killed during model loading reloads as a fresh page, so the UI cannot
@@ -326,7 +343,14 @@ function showProgress(text: string, percent?: number, note?: string) {
   progressPct.textContent = typeof percent === "number" ? `${Math.round(percent)}%` : "";
   progressBar.style.width = typeof percent === "number" ? `${percent}%` : "";
   progress.classList.toggle("indeterminate", typeof percent !== "number");
-  if (note) progressNote.textContent = note;
+  // Status updates must not erase an explanation set during this run (for
+  // example, why a fallback model was chosen). The note is reset explicitly
+  // when a new run starts.
+  if (typeof note === "string") progressNote.textContent = note;
+}
+
+function resetProgressNote() {
+  progressNote.textContent = preloadState === "ready" ? "" : progressNoteDefault;
 }
 
 function hideProgress() {
@@ -934,6 +958,7 @@ function endRefineStroke(event: PointerEvent) {
 
 async function runInference(image: LoadedImage) {
   hideError();
+  resetProgressNote();
   showProgress("Preparing the model…");
 
   const plan = await getModes();
@@ -985,25 +1010,30 @@ async function handleFile(file: File) {
   // image behind it and lose the strokes. Ignore the file instead.
   if (busy || refineOpen) return;
 
-  if (!ALLOWED_TYPES.has(file.type)) {
+  if (!isAllowedImage(file)) {
+    retryPickFile = true;
     showError("Choose a JPG, PNG, or WebP image.");
     return;
   }
   if (file.size > MAX_BYTES) {
+    retryPickFile = true;
     showError("That image is larger than 20 MB. Try a smaller one.");
     return;
   }
 
+  retryPickFile = false;
   pendingFile = file;
   busy = true;
   syncBusy();
   hideError();
+  resetProgressNote();
   showProgress("Reading the image…");
 
   try {
     const image = await loadImageFile(file);
     setActiveImage(image);
     await runInference(image);
+    pendingFile = null;
     editor.scrollIntoView({ behavior: "smooth", block: "nearest" });
   } catch (error) {
     console.error(error);
@@ -1017,8 +1047,16 @@ async function handleFile(file: File) {
 async function retry() {
   if (busy) return;
 
-  client?.dispose();
-  client = null;
+  if (retryPickFile) {
+    retryPickFile = false;
+    fileInput.click();
+    return;
+  }
+
+  if (pendingFile) {
+    await handleFile(pendingFile);
+    return;
+  }
 
   if (activeImage) {
     busy = true;
@@ -1036,7 +1074,7 @@ async function retry() {
     return;
   }
 
-  if (pendingFile) await handleFile(pendingFile);
+  fileInput.click();
 }
 
 function reset() {
@@ -1047,6 +1085,7 @@ function reset() {
   activeImage = null;
   current = null;
   pendingFile = null;
+  retryPickFile = false;
   background = null;
 
   editor.classList.add("hidden");
@@ -1064,19 +1103,23 @@ function reset() {
 async function download(format: "png" | "webp") {
   if (!current || busy) return;
 
-  downloadPng.disabled = true;
-  downloadWebp.disabled = true;
+  const result = current;
+  // Hold the UI busy while the encoder runs. Without this, Reset could zero
+  // the canvases mid-encode and the filename step would read a null result.
+  busy = true;
+  syncBusy();
 
   try {
     const source = background
-      ? withBackground(current.cutout, background)
-      : current.cutout;
+      ? withBackground(result.cutout, background)
+      : result.cutout;
     const type = format === "png" ? "image/png" : "image/webp";
     const blob = await canvasToBlob(source, type);
-    downloadBlob(blob, `${current.image.name}-bgcut.${format}`);
+    downloadBlob(blob, `${result.image.name}-bgcut.${format}`);
   } catch (error) {
     showError(friendlyError(error));
   } finally {
+    busy = false;
     syncBusy();
   }
 }
@@ -1221,6 +1264,10 @@ refineCanvas.addEventListener("lostpointercapture", (event) => {
     refinePointerId = null;
     refineActive = null;
     refineLastPoint = null;
+    if (event.pointerType !== "mouse") {
+      brushCursor.classList.add("hidden");
+      loupe.classList.add("hidden");
+    }
   }
 });
 refineCanvas.addEventListener("pointerleave", () => {

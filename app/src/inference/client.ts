@@ -112,7 +112,14 @@ export class InferenceClient {
   ): Promise<InferenceResult> {
     let lastError: Error | null = null;
 
-    for (let i = 0; i < modes.length; i++) {
+    // If a smaller/CPU model is already loaded, it became ready because a
+    // larger one failed (or the device is mobile). Do not make every later
+    // image retry the failed model: that wastes time and memory, and a phone
+    // that ran out of GPU memory once will usually do it again.
+    const readyIndex = this.readyMode ? modes.indexOf(this.readyMode) : -1;
+    const start = readyIndex >= 0 ? readyIndex : 0;
+
+    for (let i = start; i < modes.length; i++) {
       const mode = modes[i];
       try {
         await this.prepare([mode]);
@@ -149,7 +156,14 @@ export class InferenceClient {
       };
 
       worker.onerror = (event) => {
-        this.failAll(new Error(event.message || "The inference worker crashed."));
+        // Drop the worker reference and ready state so the next prepare starts
+        // a fresh worker. Keeping readyMode after an idle crash made the next
+        // process() post to a dead worker and wait forever.
+        const error = new Error(event.message || "The inference worker crashed.");
+        worker.terminate();
+        this.worker = null;
+        this.readyMode = null;
+        this.failAll(error);
       };
 
       const message: WorkerRequest = { type: "init", mode };

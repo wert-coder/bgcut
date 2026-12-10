@@ -14,6 +14,13 @@
 - The refine loupe now keeps the point under the finger centred on photos that
   are not square, including near the image edges, and the brush outline matches
   its on-screen footprint.
+- A model fallback is reused for later images instead of retrying the larger
+  model that already failed, which wasted time and memory on phones. An idle
+  worker crash now reloads cleanly instead of leaving the next run waiting.
+- The progress panel no longer keeps a stale fallback explanation, and a
+  rejected file's "Try again" opens the picker instead of re-running the image
+  already on screen. Images whose file type is missing are accepted by their
+  extension, and Reset cannot run while an export is being encoded.
 - Mobile: tapping the dropzone no longer starts the 98–192 MB model download
   while the phone's photo picker is open. That could make the browser discard the
   tab and reload the page, losing the chosen photo. The model now starts only
