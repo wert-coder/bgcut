@@ -53,7 +53,8 @@ file at 25 MiB.
 ## Performance
 
 These are measured numbers, not marketing. The app runs end-to-end in Chromium
-on a desktop Apple silicon machine under Playwright; real phones and other browsers are still being tested.
+on a desktop Apple silicon machine under Playwright; real phones and other
+browsers are still being tested.
 
 | Path | Default on | Measured result | Notes |
 |---|---|---|---|
