@@ -38,8 +38,16 @@
 - [x] Validate the static build and headers with `wrangler pages dev`.
 - [x] App docs (`app/README.md`) and updated root/architecture/roadmap docs.
 - [x] Batch Gate 1 runner (`npm run bench`) driving the production app.
-- [ ] Assemble the 50-image licensed set with sources and categories.
-- [ ] Expand benchmark to 50 images and run the full Gate 1.
+- [x] Assemble the 50-image licensed set with sources and categories: 50 CC0
+      Unsplash photos via Wikimedia Commons, recorded in `benchmark/manifest.json`.
+- [x] Build the local blind review tool (`npm run review`): randomized aliases,
+      autosave, Gate 1 summary, CSV/JSON export, multiple reviewers.
+- [x] Run the 50-image benchmark at 1024: 50/50 processed, median 7.9 s.
+- [ ] Complete the blind review with two reviewers; reviewer 1 failed the gate
+      (84% acceptable, 64% good, 4 catastrophes; thin structures are the weak spot).
+- [x] Draft a scoped launch promise for people/portraits and honest limit wording
+      (`plan/gate-1b-draft.md`); not adopted until reviewer 2 confirms.
+- [ ] Run the second blind review on the full 50-image set.
 - [ ] Real mid-range/low-end phone tests.
 - [x] Deploy to Cloudflare Pages (test) and re-run the smoke test:
       <https://bgcut-app.pages.dev>.
@@ -62,8 +70,8 @@
 
 ## Next (before launch)
 
-- [ ] Assemble the 50-image licensed set (source, author, license per image).
-- [ ] Run the 50-image blind gate with two reviewers.
+- [x] Assemble the 50-image licensed set (source, author, license per image).
+- [ ] Run the 50-image blind gate with two reviewers (`npm run review`).
 - [ ] Fix any quality failures the gate exposes.
 - [ ] Reduce phone memory pressure: reuse the original and display canvases
       instead of keeping duplicate full-resolution copies, then retest the

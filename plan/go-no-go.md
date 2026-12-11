@@ -109,3 +109,5 @@ downloads. Real Safari and real phones are still untested; see
 | 2026-12-07 | 3 | pending | server fallback deferred; browser path works without it |
 | 2026-12-10 | 2 (timing) | still open | warm 1024 WebGPU 8.3–8.6 s over five runs, median 8.4 s; <5 s not met on the desktop test machine |
 | 2026-12-10 | 2 (browser matrix) | partial | Chromium desktop/mobile, Firefox 512 CPU, WebKit 512 WebGPU pass; Firefox WebGPU unsupported by ORT and now skipped; real Safari/phones pending |
+| 2026-12-10 | 1 (full 50) | fail (reviewer 1) | Reviewer 1 scored all 50: 84% acceptable, 64% good, 4 catastrophic; thin-structure 1/6 acceptable (3 catastrophes), fur 5/7; full report in `app/out/benchmark/review/report-reviewer-1.json` |
+| 2026-12-11 | 1b (scope) | draft only | possible people/portrait launch promise in `plan/gate-1b-draft.md`; rubric unchanged, reviewer 2 still required |
