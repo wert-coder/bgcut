@@ -17,7 +17,7 @@
 
   Env:
     OUT=...          benchmark output dir (default app/out/benchmark)
-    REVIEWER=...     reviewer name (same as --reviewer)
+    REVIEWER=...     reviewer ID (same as --reviewer)
     PORT=...         default 4190
     HOST=...         default 127.0.0.1 (0.0.0.0 exposes to the LAN)
     FRESH=1          discard this reviewer's previous scores
@@ -134,7 +134,7 @@ try {
   if (!sameSet) {
     const backup = `${STATE_PATH}.${Date.now()}.bak`;
     await fs.rename(STATE_PATH, backup);
-    console.log(`Benchmark set changed; previous scores saved to ${backup}`);
+    console.log(`Benchmark set changed; previous scores saved to ${path.relative(APP_DIR, backup)}`);
     state = null;
   }
 } catch {
@@ -473,7 +473,7 @@ server.listen(PORT, HOST, () => {
   const url = `http://${shown}:${PORT}`;
   console.log(`bgcut quality review (${REVIEWER})`);
   console.log(`${state.order.length} images · ${Object.keys(state.scores).length} already scored`);
-  console.log(`Scores: ${STATE_PATH}`);
+  console.log(`Scores: ${path.relative(APP_DIR, STATE_PATH)}`);
   console.log(`Open ${url}`);
   if (HOST === "0.0.0.0") {
     console.log("Listening on all interfaces. Anyone on this network can open the review page.");
