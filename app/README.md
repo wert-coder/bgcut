@@ -119,12 +119,23 @@ and `TIMEOUT` to change the per-image limit. The runner exits non-zero if any
 image fails. It never overwrites an existing `scorecard.csv`, so scores are safe
 across reruns.
 
-The 50-image set still needs to be assembled with sources and licenses. Six
-Phase 1 spike images exist under `benchmark/spike/public/samples/` on the
-maintainer's machine but are not committed; their exact Unsplash URLs were not
-captured, so they cannot be republished. The committed `benchmark/manifest.json`
-is an empty starter: add licensed images with recorded provenance before running
-the full gate.
+Score the cutouts blind with the local review tool:
+
+```sh
+npm run review -- --reviewer "reviewer-1"
+```
+
+It serves randomized aliases, autosaves scores to
+`out/benchmark/review/<reviewer>.json`, and exports CSV/JSON scorecards plus the
+Gate 1 summary. Use neutral IDs such as `reviewer-1` and `reviewer-2` — not real
+names or email addresses. Use `--fresh` to discard that reviewer's earlier
+scores.
+
+The Gate 1 set is 50 CC0 photos from Wikimedia Commons' Unsplash import, recorded
+with source, author, and license in `benchmark/manifest.json`. Image files stay
+gitignored; re-fetch them from the recorded Commons pages. The six older Phase 1
+spike images remain uncommitted because their exact Unsplash URLs were not
+captured.
 
 ## Deploy
 

@@ -38,7 +38,7 @@ const MANIFEST = process.env.MANIFEST
   : path.resolve(BASE_DIR, "..", "..", "benchmark", "manifest.json");
 const OUT = process.env.OUT || path.resolve(BASE_DIR, "..", "out", "benchmark");
 const PROFILE = process.env.PROFILE || path.join(os.tmpdir(), "bgcut-benchmark-profile");
-const TIMEOUT = Number(process.env.TIMEOUT || 180_000);
+const TIMEOUT = Number(process.env.TIMEOUT || 300_000);
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(",").map((s) => s.trim())) : null;
 const SCREENSHOTS = process.env.SCREENSHOTS === "1";
 
@@ -102,14 +102,17 @@ page.on("pageerror", (error) => {
 
 console.log("Opening", BASE);
 await page.goto(BASE, { waitUntil: "domcontentloaded" });
-await page.waitForFunction(
-  () => {
-    const note = document.getElementById("deviceNote")?.textContent ?? "";
-    return note.length > 0 && !note.includes("Checking");
-  },
-  null,
-  { timeout: 30_000 },
-);
+async function waitForDevice() {
+  await page.waitForFunction(
+    () => {
+      const note = document.getElementById("deviceNote")?.textContent ?? "";
+      return note.length > 0 && !note.includes("Checking");
+    },
+    null,
+    { timeout: 30_000 },
+  );
+}
+await waitForDevice();
 const device = await page.evaluate(async () => {
   const gpu = navigator.gpu;
   if (!gpu) return { webgpu: false, note: document.getElementById("deviceNote")?.textContent };
@@ -121,7 +124,15 @@ console.log("Device:", JSON.stringify(device));
 async function resetIfNeeded() {
   const editor = page.locator("#editor");
   if (await editor.evaluate((el) => !el.classList.contains("hidden"))) {
-    await page.locator("#reset").click();
+    try {
+      await page.locator("#reset").click({ timeout: 10_000 });
+    } catch {
+      // A timed-out inference can leave the editor visible with the reset
+      // button disabled. Reload to get a clean page; the model cache survives.
+      console.log("  reset unavailable; reloading page");
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await waitForDevice();
+    }
   }
 }
 
@@ -194,7 +205,7 @@ for (const [index, entry] of entries.entries()) {
       dimensions: dimensions ?? null,
       seconds: seconds ? Number(seconds) : null,
       wallMs: Date.now() - started,
-      cutout: cutoutPath,
+      cutout: path.relative(OUT, cutoutPath),
       bytes: png.length,
       consoleErrors: consoleProblems.slice(problemsBefore),
     };
@@ -239,15 +250,15 @@ const summary = {
   base: BASE,
   webgpu: device.webgpu,
   deviceNote: device.note,
-  manifest: MANIFEST,
+  manifest: path.relative(OUT, MANIFEST),
   total: rows.length,
   ok,
   failed,
   medianSeconds: times.length
     ? [...times].sort((a, b) => a - b)[Math.floor(times.length / 2)]
     : null,
-  results: path.join(OUT, "results.json"),
-  scorecard: scorecardPath,
+  results: "results.json",
+  scorecard: "scorecard.csv",
 };
 await fs.writeFile(path.join(OUT, "summary.json"), JSON.stringify(summary, null, 2));
 console.log("\n" + JSON.stringify(summary, null, 2));

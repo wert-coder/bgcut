@@ -4,10 +4,10 @@ This folder is for the Phase 1 quality spike. Nothing here runs in production.
 
 ## What goes here
 
-- `manifest.json` — image metadata + license + category. The committed file is
-  an empty starter; add licensed images before running.
-- `images/` — test images (gitignored if large).
-- `scorecard.csv` — human scores.
+- `manifest.json` — image metadata + license + category. The Gate 1 set is
+  committed as metadata only.
+- `images/` — test images (gitignored; download or rebuild from the manifest).
+- `scorecard.csv` — human scores, written by the review tool.
 - `out/` — model outputs (gitignored).
 - `rubric.md` — scoring guide.
 
@@ -52,12 +52,13 @@ product, thin-structure, glass, multi-subject, and full-body.
 
 ## Assembling the 50-image set
 
-The full Gate 1 set is not assembled yet. `manifest.json` is an empty starter so
-the repository never ships unlicensed or missing image files. The six Phase 1
-images exist only on the maintainer's machine; their exact Unsplash pages and
-authors were not captured, so they are not committed and cannot be republished.
-Expand the manifest to 50 entries with a recorded source, author, and license
-for every image, then run the gate.
+The Gate 1 set is 50 CC0 photos downloaded on 2026-12-10 from Wikimedia
+Commons' Unsplash import. Every entry in `manifest.json` records the Commons
+file page, the author, and the CC0 1.0 license. The image files themselves are
+gitignored; the manifest is enough to re-fetch or verify each source.
+
+Composition: hair-straight 6, hair-curly 6, fur 7, product 6, thin-structure 6,
+glass 6, multi-subject 7, full-body 6.
 
 Use only images with a recorded license and source.
 
@@ -65,10 +66,20 @@ Use only images with a recorded license and source.
 
 1. Run the bench for the default 1024 WebGPU path (and `MODE=fast`/`MODE=cpu`
    for the fallbacks if needed).
-2. Randomize output order and score blind with `rubric.md`; two reviewers.
-3. Fill `scorecard.csv`; summarize acceptable rate, 4–5 rate, catastrophes, and
-   per-category results.
-4. Review the failure gallery before deciding Gate 1.
+2. Start the local blind review tool:
+
+   ```sh
+   npm run review -- --reviewer "reviewer-1"
+   ```
+
+   It shows cutouts and originals in a stable random order, without ids, model
+   names, or categories. Scores autosave to
+   `app/out/benchmark/review/<reviewer>.json`.
+3. Score all 50 against `rubric.md`; the page shows the Gate 1 summary, and
+   CSV/JSON exports land in `app/out/benchmark/review/`.
+4. Run a second independent reviewer with a different neutral ID
+   (`reviewer-2`); do not use real names or email addresses.
+5. Review the failure gallery before deciding Gate 1.
 
 ## Rules
 

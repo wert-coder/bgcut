@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>bgcut quality review</title>
+    <link rel="stylesheet" href="/review.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23c7f464'/%3E%3Ctext x='16' y='23' font-family='system-ui' font-size='20' font-weight='700' text-anchor='middle' fill='%231b1d10'%3Eb%3C/text%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">b</span>
+        <span class="wordmark">bgcut</span>
+        <span class="sub">quality review</span>
+      </div>
+      <div class="progress" aria-label="Review progress">
+        <div class="progress-bar"><span id="progressFill"></span></div>
+        <span id="progressText">0 / 0 scored</span>
+      </div>
+      <div class="top-actions">
+        <button class="ghost" id="allButton">All images</button>
+        <button class="ghost" id="helpButton">How to score</button>
+        <span class="reviewer" id="reviewerLabel"></span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="viewer" aria-label="Image under review">
+        <div class="viewer-bar">
+          <div class="position">
+            <strong id="position">Image 1 of 50</strong>
+            <span class="muted" id="dimensions"></span>
+          </div>
+          <div class="tools">
+            <div class="seg" id="bgModes" aria-label="Cutout background">
+              <button data-bg="checker" class="selected" title="Checkerboard">Checker</button>
+              <button data-bg="white" title="White background">White</button>
+              <button data-bg="black" title="Black background">Black</button>
+            </div>
+            <button id="zoomButton" class="tool" title="Toggle fit / 100%">100%</button>
+            <button id="compareButton" class="tool" title="Hold to see the original (or hold C)">
+              Hold to compare
+            </button>
+          </div>
+        </div>
+        <div class="stage checker" id="stage">
+          <div class="stage-scroll" id="stageScroll">
+            <img id="mainImage" alt="Automatic cutout under review" draggable="false" />
+          </div>
+          <span class="stage-label" id="stageLabel">Cutout</span>
+          <span class="stage-hint" id="stageHint">Fit · double-click for 100%</span>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="card original-card">
+          <div class="card-label">Original</div>
+          <div class="original-frame">
+            <img id="originalImage" alt="Original photo without changes" />
+          </div>
+        </section>
+
+        <section class="card scoring-card">
+          <div class="card-label">Rate the automatic cutout</div>
+          <div class="scores" id="scoreButtons">
+            <button data-score="1" title="1 — Unusable: wrong subject or catastrophic mask">
+              <b>1</b><span>Unusable</span>
+            </button>
+            <button data-score="2" title="2 — Poor: major missing or extra regions">
+              <b>2</b><span>Poor</span>
+            </button>
+            <button data-score="3" title="3 — Usable with touch-up: a 1–2 minute fix">
+              <b>3</b><span>Touch-up</span>
+            </button>
+            <button data-score="4" title="4 — Good: minor edge softness, usable without touch-up">
+              <b>4</b><span>Good</span>
+            </button>
+            <button data-score="5" title="5 — Indistinguishable from a perfect mask">
+              <b>5</b><span>Perfect</span>
+            </button>
+          </div>
+
+          <div class="field">
+            <div class="field-label">Acceptable for the intended use?</div>
+            <div class="seg wide" id="acceptableButtons">
+              <button data-acceptable="yes">Yes</button>
+              <button data-acceptable="no">No</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label">What went wrong? <span class="muted">optional</span></div>
+            <div class="tags" id="tagButtons">
+              <button data-tag="halo">Halo</button>
+              <button data-tag="holes">Holes</button>
+              <button data-tag="missing">Missing</button>
+              <button data-tag="extra">Extra</button>
+              <button data-tag="hair">Hair</button>
+              <button data-tag="glass">Glass</button>
+              <button data-tag="multi">Wrong subject</button>
+            </div>
+          </div>
+
+          <details class="notes">
+            <summary>Notes <span class="muted">optional</span></summary>
+            <textarea id="notes" rows="3" placeholder="Anything worth remembering about this one…"></textarea>
+          </details>
+
+          <div class="save-row">
+            <span id="saveStatus">All changes saved</span>
+            <span id="scoreHint">Press 1–5 to score</span>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="navbar">
+      <button id="prevButton">← Previous</button>
+      <div class="nav-center"><span id="navHint">Pick a score to continue</span></div>
+      <button id="nextButton" class="primary">Next →</button>
+    </footer>
+
+    <div class="modal" id="helpModal" hidden>
+      <div class="sheet help-sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+        <div class="sheet-head">
+          <h2 id="helpTitle">How to score</h2>
+          <button class="close" data-close aria-label="Close">×</button>
+        </div>
+        <div class="help-body">
+          <p>
+            You are scoring the <strong>raw automatic cutout</strong>. Ignore the refine brush:
+            the quality gate is about what the model produces on its own. The order is
+            randomized and model names, filenames, and categories are hidden.
+          </p>
+          <p>
+            Look at the cutout on the <strong>checkerboard</strong> and on <strong>white</strong>,
+            at fit and at <strong>100%</strong> (double-click the image or press <kbd>Z</kbd>).
+            Hold <kbd>C</kbd> or the compare button to see the original.
+          </p>
+          <table class="rubric">
+            <tbody>
+              <tr><td><b>5</b></td><td><b>Perfect.</b> No visible difference from a perfect mask at a glance.</td></tr>
+              <tr><td><b>4</b></td><td><b>Good.</b> Minor edge softness or halo; usable without touch-up.</td></tr>
+              <tr><td><b>3</b></td><td><b>Usable with touch-up.</b> Visible holes, halo, or extra bits; a 1–2 minute fix.</td></tr>
+              <tr><td><b>2</b></td><td><b>Poor.</b> Major missing or extra regions; not usable as-is.</td></tr>
+              <tr><td><b>1</b></td><td><b>Unusable.</b> Wrong subject or catastrophic mask.</td></tr>
+            </tbody>
+          </table>
+          <p>
+            <strong>Acceptable</strong> means you would ship this cutout for its intended use.
+            It defaults to “Yes” for scores 3–5; change it if the score and the use disagree.
+            Tags and notes are optional but help explain failures.
+          </p>
+          <div class="keys">
+            <span><kbd>1</kbd>–<kbd>5</kbd> score</span>
+            <span><kbd>Y</kbd>/<kbd>N</kbd> acceptable</span>
+            <span><kbd>C</kbd> compare</span>
+            <span><kbd>Z</kbd> zoom</span>
+            <span><kbd>←</kbd>/<kbd>→</kbd> move</span>
+            <span><kbd>Enter</kbd> next</span>
+          </div>
+          <p class="muted">
+            Scores save automatically in this browser's local review file, so you can pause
+            and come back. 50 images takes about 20–30 minutes; a fast first pass is fine,
+            then revisit anything you flagged.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="allModal" hidden>
+      <div class="sheet all-sheet" role="dialog" aria-modal="true" aria-labelledby="allTitle">
+        <div class="sheet-head">
+          <h2 id="allTitle">All images</h2>
+          <button class="close" data-close aria-label="Close">×</button>
+        </div>
+        <p class="muted all-note">Green means scored. Click any number to jump there.</p>
+        <div class="all-grid" id="allGrid"></div>
+      </div>
+    </div>
+
+    <div class="modal" id="reportModal" hidden>
+      <div class="sheet report-sheet" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+        <div class="sheet-head">
+          <h2 id="reportTitle">Review summary</h2>
+          <button class="close" data-close aria-label="Close">×</button>
+        </div>
+        <div id="reportBody"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/review.js"></script>
+  </body>
+</html>

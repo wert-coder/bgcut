@@ -1,5 +1,456 @@
 {
   "version": 1,
-  "note": "Empty starter. Add licensed benchmark images with source, author, and license before running the full gate. The six Phase 1 spike images were local-only and are not committed.",
-  "images": []
+  "note": "Gate 1 set: 50 CC0 photos from Wikimedia Commons' Unsplash import, downloaded 2026-12-10. Images are gitignored; every entry records its Commons file page, author, and license.",
+  "images": [
+    {
+      "id": "p01",
+      "file": "images/p01.jpg",
+      "category": "hair-straight",
+      "source": "https://commons.wikimedia.org/wiki/File:Woman%27s_tousled_hair_(Unsplash).jpg",
+      "author": "Marta Boixo marta_boixo",
+      "license": "CC0 1.0",
+      "notes": "Woman's tousled hair \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p02",
+      "file": "images/p02.jpg",
+      "category": "hair-straight",
+      "source": "https://commons.wikimedia.org/wiki/File:Hair_Flip_(Unsplash).jpg",
+      "author": "Allef Vinicius seteales",
+      "license": "CC0 1.0",
+      "notes": "Hair Flip \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p03",
+      "file": "images/p03.jpg",
+      "category": "hair-straight",
+      "source": "https://commons.wikimedia.org/wiki/File:Man_with_long_hair_and_beard_(Unsplash).jpg",
+      "author": "Alex Sheldon slavewire",
+      "license": "CC0 1.0",
+      "notes": "Man with long hair and beard \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p04",
+      "file": "images/p04.jpg",
+      "category": "hair-straight",
+      "source": "https://commons.wikimedia.org/wiki/File:Need_A_Haircut_(Unsplash).jpg",
+      "author": "Pablo Charnas charnas",
+      "license": "CC0 1.0",
+      "notes": "Need A Haircut \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p05",
+      "file": "images/p05.jpg",
+      "category": "hair-straight",
+      "source": "https://commons.wikimedia.org/wiki/File:Brunette_woman_near_brick_wall_(Unsplash).jpg",
+      "author": "Martin Miranda martinmiranda",
+      "license": "CC0 1.0",
+      "notes": "Brunette woman near brick wall \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p06",
+      "file": "images/p06.jpg",
+      "category": "hair-straight",
+      "source": "https://commons.wikimedia.org/wiki/File:Bride_poses_next_to_graffiti_(Unsplash).jpg",
+      "author": "Larisa Birta larisabirta",
+      "license": "CC0 1.0",
+      "notes": "Bride poses next to graffiti \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p07",
+      "file": "images/p07.jpg",
+      "category": "hair-curly",
+      "source": "https://commons.wikimedia.org/wiki/File:Happy_(Unsplash).jpg",
+      "author": "Aziz Acharki acharki95",
+      "license": "CC0 1.0",
+      "notes": "Happy \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p08",
+      "file": "images/p08.jpg",
+      "category": "hair-curly",
+      "source": "https://commons.wikimedia.org/wiki/File:Confident_Eye_Contact_(Unsplash).jpg",
+      "author": "Tanja Heffner tanjaheffner",
+      "license": "CC0 1.0",
+      "notes": "Confident Eye Contact \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p09",
+      "file": "images/p09.jpg",
+      "category": "hair-curly",
+      "source": "https://commons.wikimedia.org/wiki/File:Curly_hair_and_freckles_man_(Unsplash).jpg",
+      "author": "Jeremy Bishop tidesinourveins",
+      "license": "CC0 1.0",
+      "notes": "Curly hair and freckles man \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p10",
+      "file": "images/p10.jpg",
+      "category": "hair-curly",
+      "source": "https://commons.wikimedia.org/wiki/File:Person_facing_train_(Unsplash).jpg",
+      "author": "Fabrizio Verrecchia fabryv",
+      "license": "CC0 1.0",
+      "notes": "Person facing train \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p11",
+      "file": "images/p11.jpg",
+      "category": "hair-curly",
+      "source": "https://commons.wikimedia.org/wiki/File:Soft_Curls_(Unsplash).jpg",
+      "author": "Roksolana Zasiadko cieloadentro",
+      "license": "CC0 1.0",
+      "notes": "Soft Curls \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p12",
+      "file": "images/p12.jpg",
+      "category": "hair-curly",
+      "source": "https://commons.wikimedia.org/wiki/File:Romania_(Unsplash_x1mIsyb_dr8).jpg",
+      "author": "Larisa Birta larisabirta",
+      "license": "CC0 1.0",
+      "notes": "Romania (Unsplash x1mIsyb dr8) \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p13",
+      "file": "images/p13.jpg",
+      "category": "fur",
+      "source": "https://commons.wikimedia.org/wiki/File:Earnest_dog_in_the_grass_(Unsplash).jpg",
+      "author": "Rodion Kutsaev frostroomhead",
+      "license": "CC0 1.0",
+      "notes": "Earnest dog in the grass \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p14",
+      "file": "images/p14.jpg",
+      "category": "fur",
+      "source": "https://commons.wikimedia.org/wiki/File:Kenora,_Canada_(Unsplash).jpg",
+      "author": "Blake Richard Verdoorn blakeverdoorn",
+      "license": "CC0 1.0",
+      "notes": "Kenora, Canada \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p15",
+      "file": "images/p15.jpg",
+      "category": "fur",
+      "source": "https://commons.wikimedia.org/wiki/File:Ottawa_dog_(Unsplash).jpg",
+      "author": "Anita Peeples anitapeeples",
+      "license": "CC0 1.0",
+      "notes": "Ottawa dog \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p16",
+      "file": "images/p16.jpg",
+      "category": "fur",
+      "source": "https://commons.wikimedia.org/wiki/File:Dog_in_a_snowy_forest_(Unsplash).jpg",
+      "author": "Cam Adams camadams",
+      "license": "CC0 1.0",
+      "notes": "Dog in a snowy forest \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p17",
+      "file": "images/p17.jpg",
+      "category": "fur",
+      "source": "https://commons.wikimedia.org/wiki/File:Alexandru_Rotariu_2017_(Unsplash).jpg",
+      "author": "Alexandru Rotariu rotalex",
+      "license": "CC0 1.0",
+      "notes": "Alexandru Rotariu 2017 \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p18",
+      "file": "images/p18.jpg",
+      "category": "fur",
+      "source": "https://commons.wikimedia.org/wiki/File:Startled_blue-eyed_cat_(Unsplash).jpg",
+      "author": "Mikhail Vasilyev miklevasilyev",
+      "license": "CC0 1.0",
+      "notes": "Startled blue-eyed cat \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p19",
+      "file": "images/p19.jpg",
+      "category": "fur",
+      "source": "https://commons.wikimedia.org/wiki/File:Golden_cat_eye_(Unsplash).jpg",
+      "author": "Mohamed Nohassi coopery",
+      "license": "CC0 1.0",
+      "notes": "Golden cat eye \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p20",
+      "file": "images/p20.jpg",
+      "category": "product",
+      "source": "https://commons.wikimedia.org/wiki/File:Sneakers_on_black_cubes_(Unsplash).jpg",
+      "author": "Tom Sodoge tomsdg",
+      "license": "CC0 1.0",
+      "notes": "Sneakers on black cubes \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p21",
+      "file": "images/p21.jpg",
+      "category": "product",
+      "source": "https://commons.wikimedia.org/wiki/File:Jakob_Owens_2016-06-14_(Unsplash_JzJSybPFb3s).jpg",
+      "author": "Jakob Owens jakobowens1",
+      "license": "CC0 1.0",
+      "notes": "Jakob Owens 2016-06-14 (Unsplash JzJSybPFb3s) \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p22",
+      "file": "images/p22.jpg",
+      "category": "product",
+      "source": "https://commons.wikimedia.org/wiki/File:Good_Investments_(Unsplash).jpg",
+      "author": "Matt Hoffman __matthoffman__",
+      "license": "CC0 1.0",
+      "notes": "Good Investments \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p23",
+      "file": "images/p23.jpg",
+      "category": "product",
+      "source": "https://commons.wikimedia.org/wiki/File:Brianna_Fairhurst_2014-11-10_(Unsplash).jpg",
+      "author": "Brianna Fairhurst brinnafair",
+      "license": "CC0 1.0",
+      "notes": "Brianna Fairhurst 2014-11-10 \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p24",
+      "file": "images/p24.jpg",
+      "category": "product",
+      "source": "https://commons.wikimedia.org/wiki/File:Minimal_flower_bottle_(Unsplash).jpg",
+      "author": "SnapbyThree MY snapbythree",
+      "license": "CC0 1.0",
+      "notes": "Minimal flower bottle \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p25",
+      "file": "images/p25.jpg",
+      "category": "product",
+      "source": "https://commons.wikimedia.org/wiki/File:Large_ceramic_bottles_(Unsplash).jpg",
+      "author": "Jessica Ruscello jruscello",
+      "license": "CC0 1.0",
+      "notes": "Large ceramic bottles \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p26",
+      "file": "images/p26.jpg",
+      "category": "thin-structure",
+      "source": "https://commons.wikimedia.org/wiki/File:Bicycle_wheel_(Unsplash).jpg",
+      "author": "Pietro De Grandi peter_mc_greats",
+      "license": "CC0 1.0",
+      "notes": "Bicycle wheel \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p27",
+      "file": "images/p27.jpg",
+      "category": "thin-structure",
+      "source": "https://commons.wikimedia.org/wiki/File:Josh_Nuttall_2017_(Unsplash).jpg",
+      "author": "Josh Nuttall jjnuttall",
+      "license": "CC0 1.0",
+      "notes": "Josh Nuttall 2017 \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p28",
+      "file": "images/p28.jpg",
+      "category": "thin-structure",
+      "source": "https://commons.wikimedia.org/wiki/File:9840_BW_(Unsplash).jpg",
+      "author": "Austin Ban austinban",
+      "license": "CC0 1.0",
+      "notes": "9840 BW \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p29",
+      "file": "images/p29.jpg",
+      "category": "thin-structure",
+      "source": "https://commons.wikimedia.org/wiki/File:Droplets_on_a_spiderweb_(Unsplash).jpg",
+      "author": "Genta Mochizawa gentam",
+      "license": "CC0 1.0",
+      "notes": "Droplets on a spiderweb \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p30",
+      "file": "images/p30.jpg",
+      "category": "thin-structure",
+      "source": "https://commons.wikimedia.org/wiki/File:A_frozen_kingdom_(Unsplash).jpg",
+      "author": "Nicolas Picard artnok",
+      "license": "CC0 1.0",
+      "notes": "A frozen kingdom \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p31",
+      "file": "images/p31.jpg",
+      "category": "thin-structure",
+      "source": "https://commons.wikimedia.org/wiki/File:Andrew_Branch_2017-05-25_(Unsplash_ttlW3xWmwsg).jpg",
+      "author": "Andrew Branch denae_andrew",
+      "license": "CC0 1.0",
+      "notes": "Andrew Branch 2017-05-25 (Unsplash ttlW3xWmwsg) \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p32",
+      "file": "images/p32.jpg",
+      "category": "glass",
+      "source": "https://commons.wikimedia.org/wiki/File:After_Work_Drink_(Unsplash).jpg",
+      "author": "Guillermo Nolasco guillermo_fn",
+      "license": "CC0 1.0",
+      "notes": "After Work Drink \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p33",
+      "file": "images/p33.jpg",
+      "category": "glass",
+      "source": "https://commons.wikimedia.org/wiki/File:Blue_cocktail_with_lime_(Unsplash).jpg",
+      "author": "Yuanbin Du dean_du",
+      "license": "CC0 1.0",
+      "notes": "Blue cocktail with lime \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p34",
+      "file": "images/p34.jpg",
+      "category": "glass",
+      "source": "https://commons.wikimedia.org/wiki/File:Wine_on_a_meadow_(Unsplash).jpg",
+      "author": "Jamie Street jamie452",
+      "license": "CC0 1.0",
+      "notes": "Wine on a meadow \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p35",
+      "file": "images/p35.jpg",
+      "category": "glass",
+      "source": "https://commons.wikimedia.org/wiki/File:Wine_glass_from_up_close_(Unsplash).jpg",
+      "author": "Markus Spiske markusspiske",
+      "license": "CC0 1.0",
+      "notes": "Wine glass from up close \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p36",
+      "file": "images/p36.jpg",
+      "category": "glass",
+      "source": "https://commons.wikimedia.org/wiki/File:Flowers_in_a_glass_vase_(Unsplash).jpg",
+      "author": "Dominik Martin dominikmartin",
+      "license": "CC0 1.0",
+      "notes": "Flowers in a glass vase \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p37",
+      "file": "images/p37.jpg",
+      "category": "glass",
+      "source": "https://commons.wikimedia.org/wiki/File:Glass_window_on_building._(Unsplash).jpg",
+      "author": "Raquel Smith rmkahler",
+      "license": "CC0 1.0",
+      "notes": "Glass window on building. \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p38",
+      "file": "images/p38.jpg",
+      "category": "multi-subject",
+      "source": "https://commons.wikimedia.org/wiki/File:Two_people_at_sunset_(Unsplash).jpg",
+      "author": "Sebastien Gabriel sgabriel",
+      "license": "CC0 1.0",
+      "notes": "Two people at sunset \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p39",
+      "file": "images/p39.jpg",
+      "category": "multi-subject",
+      "source": "https://commons.wikimedia.org/wiki/File:Couple_sharing_umbrella_(Unsplash).jpg",
+      "author": "Pavel Badrtdinov pavelbadrtdinov",
+      "license": "CC0 1.0",
+      "notes": "Couple sharing umbrella \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p40",
+      "file": "images/p40.jpg",
+      "category": "multi-subject",
+      "source": "https://commons.wikimedia.org/wiki/File:Couple_holding_hands_by_a_wall_(Unsplash).jpg",
+      "author": "Tanja Heffner tanjaheffner",
+      "license": "CC0 1.0",
+      "notes": "Couple holding hands by a wall \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p41",
+      "file": "images/p41.jpg",
+      "category": "multi-subject",
+      "source": "https://commons.wikimedia.org/wiki/File:Inked_couple_(Unsplash).jpg",
+      "author": "Clem Onojeghuo clemono2",
+      "license": "CC0 1.0",
+      "notes": "Inked couple \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p42",
+      "file": "images/p42.jpg",
+      "category": "multi-subject",
+      "source": "https://commons.wikimedia.org/wiki/File:Family_standing_by_lake_(Unsplash).jpg",
+      "author": "Andre Hunter dre0316",
+      "license": "CC0 1.0",
+      "notes": "Family standing by lake \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p43",
+      "file": "images/p43.jpg",
+      "category": "multi-subject",
+      "source": "https://commons.wikimedia.org/wiki/File:Three_friends_by_train_tracks_(Unsplash).jpg",
+      "author": "Priscilla Du Preez artographybyp",
+      "license": "CC0 1.0",
+      "notes": "Three friends by train tracks \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p44",
+      "file": "images/p44.jpg",
+      "category": "multi-subject",
+      "source": "https://commons.wikimedia.org/wiki/File:Friends_on_a_quiet_beach_(Unsplash).jpg",
+      "author": "Richard Nolan richienolan",
+      "license": "CC0 1.0",
+      "notes": "Friends on a quiet beach \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p45",
+      "file": "images/p45.jpg",
+      "category": "full-body",
+      "source": "https://commons.wikimedia.org/wiki/File:Woman_standing_on_a_rock_near_Villa_de_Leyva,_Colombia_(Unsplash).jpg",
+      "author": "Joshua Earle joshuaearle",
+      "license": "CC0 1.0",
+      "notes": "Woman standing on a rock near Villa de Leyva, Colombia \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p46",
+      "file": "images/p46.jpg",
+      "category": "full-body",
+      "source": "https://commons.wikimedia.org/wiki/File:Indian_man_standing_in_doorway_(Unsplash).jpg",
+      "author": "Abhas Mishra abhas1108",
+      "license": "CC0 1.0",
+      "notes": "Indian man standing in doorway \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p47",
+      "file": "images/p47.jpg",
+      "category": "full-body",
+      "source": "https://commons.wikimedia.org/wiki/File:Girl_standing_on_railway_tracks_(Unsplash).jpg",
+      "author": "Redd Angelo reddangelo16",
+      "license": "CC0 1.0",
+      "notes": "Girl standing on railway tracks \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p48",
+      "file": "images/p48.jpg",
+      "category": "full-body",
+      "source": "https://commons.wikimedia.org/wiki/File:Charlevoix_ballerina_(Unsplash).jpg",
+      "author": "jamie r. mink jamiemink",
+      "license": "CC0 1.0",
+      "notes": "Charlevoix ballerina \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p49",
+      "file": "images/p49.jpg",
+      "category": "full-body",
+      "source": "https://commons.wikimedia.org/wiki/File:Woman_dancing_on_the_beach_(Unsplash).jpg",
+      "author": "Seb sebasqien",
+      "license": "CC0 1.0",
+      "notes": "Woman dancing on the beach \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    },
+    {
+      "id": "p50",
+      "file": "images/p50.jpg",
+      "category": "full-body",
+      "source": "https://commons.wikimedia.org/wiki/File:Exploring_at_Paris_Fashion_Week_AW17_(Unsplash).jpg",
+      "author": "Flaunter .com flaunter",
+      "license": "CC0 1.0",
+      "notes": "Exploring at Paris Fashion Week AW17 \u00b7 unsplash via Wikimedia Commons \u00b7 downloaded 2026-12-10"
+    }
+  ]
 }
