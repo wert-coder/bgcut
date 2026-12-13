@@ -91,15 +91,21 @@ export function cloneCanvas(source: HTMLCanvasElement): HTMLCanvasElement {
 /**
  * Composite the original image through an editable alpha mask. The mask
  * canvas is reused by both the initial cutout and the refine editor.
+ *
+ * `target` lets the caller composite into the visible cutout canvas. Keeping a
+ * separate result canvas doubled the largest allocation for every image; on a
+ * 12 MP phone photo that was roughly 50 MB of avoidable canvas memory.
  */
 export function composeCutoutFromMask(
   original: HTMLCanvasElement,
   mask: HTMLCanvasElement,
+  target?: HTMLCanvasElement,
 ): HTMLCanvasElement {
   const width = original.width;
   const height = original.height;
 
-  const output = document.createElement("canvas");
+  const output = target ?? document.createElement("canvas");
+  // Assigning the size also clears the canvas, including when it is unchanged.
   output.width = width;
   output.height = height;
   const ctx = output.getContext("2d");
@@ -152,6 +158,11 @@ export function downloadBlob(blob: Blob, filename: string) {
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;
+  link.rel = "noopener";
+  link.hidden = true;
+  // Safari and Firefox are more reliable when the anchor is in the document.
+  document.body.append(link);
   link.click();
+  link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

@@ -118,40 +118,58 @@ async function run(id: number, width: number, height: number, buffer: ArrayBuffe
     const image = new RawImage(new Uint8ClampedArray(buffer), width, height, 4);
     const preprocessStart = performance.now();
     const { pixel_values } = await processor(image);
-    const preprocessMs = Math.round(performance.now() - preprocessStart);
-    const modelStart = performance.now();
-    const output = await model({ input_image: pixel_values });
-    const modelMs = Math.round(performance.now() - modelStart);
+    try {
+      const preprocessMs = Math.round(performance.now() - preprocessStart);
+      const modelStart = performance.now();
+      const output = await model({ input_image: pixel_values });
+      const modelMs = Math.round(performance.now() - modelStart);
 
-    const logitsTensor = output.output_image;
-    const dims = logitsTensor.dims as number[];
-    const maskHeight = dims[dims.length - 2];
-    const maskWidth = dims[dims.length - 1];
-    const logits = logitsTensor.data as Float32Array;
-    const mask = new Uint8Array(maskWidth * maskHeight);
+      const logitsTensor = output.output_image;
+      if (!logitsTensor) throw new Error("The model did not return a mask.");
+      try {
+        const dims = logitsTensor.dims as number[];
+        const maskHeight = dims[dims.length - 2];
+        const maskWidth = dims[dims.length - 1];
+        if (
+          !Number.isInteger(maskHeight) ||
+          !Number.isInteger(maskWidth) ||
+          maskWidth <= 0 ||
+          maskHeight <= 0
+        ) {
+          throw new Error(`The model returned an invalid mask shape: ${dims.join("×")}.`);
+        }
 
-    for (let i = 0; i < mask.length; i++) {
-      const probability = 1 / (1 + Math.exp(-logits[i]));
-      mask[i] = Math.max(0, Math.min(255, Math.round(probability * 255)));
+        const logits = logitsTensor.data;
+        if (!(logits instanceof Float32Array) || logits.length < maskWidth * maskHeight) {
+          throw new Error("The model returned an unexpected mask tensor.");
+        }
+
+        const mask = new Uint8Array(maskWidth * maskHeight);
+        for (let i = 0; i < mask.length; i++) {
+          const probability = 1 / (1 + Math.exp(-logits[i]));
+          mask[i] = Math.max(0, Math.min(255, Math.round(probability * 255)));
+        }
+
+        post(
+          {
+            type: "result",
+            id,
+            mask: mask.buffer,
+            width: maskWidth,
+            height: maskHeight,
+            ms: Math.round(performance.now() - started),
+            preprocessMs,
+            modelMs,
+            mode: currentMode,
+          },
+          [mask.buffer],
+        );
+      } finally {
+        logitsTensor.dispose();
+      }
+    } finally {
+      pixel_values?.dispose();
     }
-
-    pixel_values.dispose();
-    logitsTensor.dispose();
-
-    post(
-      {
-        type: "result",
-        id,
-        mask: mask.buffer,
-        width: maskWidth,
-        height: maskHeight,
-        ms: Math.round(performance.now() - started),
-        preprocessMs,
-        modelMs,
-        mode: currentMode,
-      },
-      [mask.buffer],
-    );
   } catch (error) {
     post({
       type: "error",

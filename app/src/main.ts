@@ -109,7 +109,8 @@ let refineDirty = false;
 let refineReturnFocus: HTMLElement | null = null;
 
 const MAX_BYTES = 20 * 1024 * 1024;
-const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+// `image/jpg` is non-standard but some Android file managers still report it.
+const ALLOWED_TYPES = new Set(["image/jpeg", "image/jpg", "image/png", "image/webp"]);
 const ALLOWED_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp"]);
 
 /**
@@ -420,17 +421,28 @@ function setActiveImage(image: LoadedImage) {
   activeImage = image;
   current = null;
 
-  originalCanvas.width = image.canvas.width;
-  originalCanvas.height = image.canvas.height;
-  const originalCtx = originalCanvas.getContext("2d");
-  originalCtx?.drawImage(image.canvas, 0, 0);
+  const source = image.canvas;
+  const width = source.width;
+  const height = source.height;
 
-  cutoutCanvas.width = image.canvas.width;
-  cutoutCanvas.height = image.canvas.height;
-  cutoutCanvas.getContext("2d")?.clearRect(0, 0, cutoutCanvas.width, cutoutCanvas.height);
+  originalCanvas.width = width;
+  originalCanvas.height = height;
+  originalCanvas.getContext("2d")?.drawImage(source, 0, 0);
 
-  previewWrap.style.setProperty("--aspect", `${image.canvas.width} / ${image.canvas.height}`);
-  previewWrap.style.setProperty("--ratio", String(image.canvas.width / image.canvas.height));
+  // The visible original becomes the only full-resolution copy. Inference,
+  // the refine editor, and exports all read from it, so there is no reason to
+  // keep both the decoded canvas and the display canvas alive.
+  if (source !== originalCanvas) {
+    source.width = 0;
+    source.height = 0;
+    image.canvas = originalCanvas;
+  }
+
+  cutoutCanvas.width = width;
+  cutoutCanvas.height = height;
+
+  previewWrap.style.setProperty("--aspect", `${width} / ${height}`);
+  previewWrap.style.setProperty("--ratio", String(width / height));
   updateSplit(50);
   setBackground(null);
   resultMeta.textContent = "";
@@ -461,12 +473,6 @@ function setBackground(value: string | null) {
     "active",
     value !== null && value !== "#ffffff" && value !== "#111111",
   );
-}
-
-function setCutoutCanvas(cutout: HTMLCanvasElement) {
-  cutoutCanvas.width = cutout.width;
-  cutoutCanvas.height = cutout.height;
-  cutoutCanvas.getContext("2d")?.drawImage(cutout, 0, 0);
 }
 
 function updateResultMeta() {
@@ -811,12 +817,14 @@ function applyRefine() {
   }
 
   const mask = cloneCanvas(refineMask);
-  const cutout = composeCutoutFromMask(current.image.canvas, mask);
+  const cutout = composeCutoutFromMask(current.image.canvas, mask, cutoutCanvas);
 
   current.mask.width = 0;
   current.mask.height = 0;
-  current.cutout.width = 0;
-  current.cutout.height = 0;
+  if (current.cutout !== cutout) {
+    current.cutout.width = 0;
+    current.cutout.height = 0;
+  }
 
   current.mask = mask;
   current.cutout = cutout;
@@ -826,7 +834,6 @@ function applyRefine() {
       ? true
       : refineWasRefined;
 
-  setCutoutCanvas(cutout);
   updateResultMeta();
   closeRefine();
 }
@@ -976,8 +983,9 @@ async function runInference(image: LoadedImage) {
     });
 
     const mask = maskToCanvas(result.mask, result.width, result.height);
-    const cutout = composeCutoutFromMask(image.canvas, mask);
-    setCutoutCanvas(cutout);
+    // Composite straight into the visible canvas; `current.cutout` is that
+    // canvas, not a second full-resolution copy.
+    const cutout = composeCutoutFromMask(image.canvas, mask, cutoutCanvas);
 
     current = {
       image,
@@ -1116,7 +1124,14 @@ async function download(format: "png" | "webp") {
       : result.cutout;
     const type = format === "png" ? "image/png" : "image/webp";
     const blob = await canvasToBlob(source, type);
-    downloadBlob(blob, `${result.image.name}-bgcut.${format}`);
+    // Browsers without a WebP encoder silently return PNG bytes. Do not hand
+    // the user a PNG named .webp; point them at the PNG button instead.
+    if (format === "webp" && blob.type !== "image/webp") {
+      showError("This browser cannot encode WebP. Use Download PNG instead.");
+      return;
+    }
+    const extension = blob.type === "image/webp" ? "webp" : "png";
+    downloadBlob(blob, `${result.image.name}-bgcut.${extension}`);
   } catch (error) {
     showError(friendlyError(error));
   } finally {

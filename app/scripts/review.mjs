@@ -122,23 +122,52 @@ function shuffle(values) {
 
 await fs.mkdir(REVIEW_DIR, { recursive: true });
 
-let state;
-try {
-  if (FRESH) throw new Error("fresh");
-  state = JSON.parse(await fs.readFile(STATE_PATH, "utf8"));
-  const resultIds = new Set(results.map((row) => row.id));
-  const sameSet =
-    Array.isArray(state.order) &&
-    state.order.length === resultIds.size &&
-    state.order.every((id) => resultIds.has(id));
-  if (!sameSet) {
-    const backup = `${STATE_PATH}.${Date.now()}.bak`;
+async function backupState(reason) {
+  try {
+    const backup = `${STATE_PATH}.${Date.now()}.${reason}.bak`;
     await fs.rename(STATE_PATH, backup);
-    console.log(`Benchmark set changed; previous scores saved to ${path.relative(APP_DIR, backup)}`);
-    state = null;
+    console.log(`Previous review state saved to ${path.relative(OUT, backup)}`);
+  } catch {
+    // Missing state file on the first run; nothing to preserve.
   }
-} catch {
-  state = null;
+}
+
+let state = null;
+if (!FRESH) {
+  let raw = null;
+  try {
+    raw = await fs.readFile(STATE_PATH, "utf8");
+  } catch {
+    // No previous scores yet.
+  }
+
+  if (raw !== null) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.order)) {
+        throw new Error("invalid review state");
+      }
+      const resultIds = new Set(results.map((row) => row.id));
+      const sameSet =
+        parsed.order.length === resultIds.size &&
+        new Set(parsed.order).size === resultIds.size &&
+        parsed.order.every((id) => resultIds.has(id));
+      if (!sameSet) {
+        await backupState("set");
+      } else {
+        if (
+          !parsed.scores ||
+          typeof parsed.scores !== "object" ||
+          Array.isArray(parsed.scores)
+        ) {
+          parsed.scores = {};
+        }
+        state = parsed;
+      }
+    } catch {
+      await backupState("corrupt");
+    }
+  }
 }
 
 if (!state) {
@@ -219,6 +248,7 @@ function gateFor(rows) {
   if (m.scored < m.total) {
     return { status: "incomplete", reason: `${m.total - m.scored} of ${m.total} images are unscored.`, checks: [] };
   }
+  const hairFurPct = m.hairFur.acceptablePct;
   const checks = [
     { id: "acceptable", label: "Overall acceptable ≥ 90%", pass: m.acceptablePct >= 90, value: `${m.acceptablePct}%` },
     { id: "good", label: "Good (4–5) ≥ 80%", pass: m.goodPct >= 80, value: `${m.goodPct}%` },
@@ -226,8 +256,9 @@ function gateFor(rows) {
     {
       id: "hairfur",
       label: "Hair/fur acceptable ≥ 80%",
-      pass: m.hairFur.acceptablePct >= 80,
-      value: `${m.hairFur.acceptablePct}%`,
+      // A subset run may contain no hair/fur images; that is not a failure.
+      pass: hairFurPct === null || hairFurPct >= 80,
+      value: hairFurPct === null ? "n/a" : `${hairFurPct}%`,
     },
   ];
   return {
@@ -473,7 +504,7 @@ server.listen(PORT, HOST, () => {
   const url = `http://${shown}:${PORT}`;
   console.log(`bgcut quality review (${REVIEWER})`);
   console.log(`${state.order.length} images · ${Object.keys(state.scores).length} already scored`);
-  console.log(`Scores: ${path.relative(APP_DIR, STATE_PATH)}`);
+  console.log(`Scores: ${path.relative(OUT, STATE_PATH)}`);
   console.log(`Open ${url}`);
   if (HOST === "0.0.0.0") {
     console.log("Listening on all interfaces. Anyone on this network can open the review page.");

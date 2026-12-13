@@ -43,8 +43,16 @@ export class InferenceClient {
     modes: Mode[],
     onRetry?: (failed: Mode, error: Error, next: Mode) => void,
   ): Promise<Mode> {
-    if (this.readyMode) return this.readyMode;
+    // An in-flight load already has a plan; both callers can share it.
     if (this.preparePromise) return this.preparePromise;
+
+    // Only reuse a loaded model when the caller's plan includes it. Returning
+    // a ready 1024 worker for a 512-only plan (or the reverse) would run the
+    // wrong model while the UI reported the other one.
+    if (this.readyMode) {
+      if (modes.includes(this.readyMode)) return this.readyMode;
+      this.terminate();
+    }
 
     this.preparePromise = this.doPrepare(modes, onRetry).finally(() => {
       this.preparePromise = null;
@@ -96,7 +104,14 @@ export class InferenceClient {
         height: image.height,
         data: copy.buffer,
       };
-      worker.postMessage(message, [copy.buffer]);
+      try {
+        worker.postMessage(message, [copy.buffer]);
+      } catch (error) {
+        // A postMessage failure would otherwise leave this promise pending
+        // forever and leak the entry in the pending map.
+        this.pending.delete(id);
+        reject(toError(error));
+      }
     });
   }
 
@@ -151,23 +166,36 @@ export class InferenceClient {
     return new Promise<Mode>((resolve, reject) => {
       this.initWaiter = { resolve, reject };
 
-      worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
-        this.handle(event.data);
-      };
-
-      worker.onerror = (event) => {
-        // Drop the worker reference and ready state so the next prepare starts
-        // a fresh worker. Keeping readyMode after an idle crash made the next
-        // process() post to a dead worker and wait forever.
-        const error = new Error(event.message || "The inference worker crashed.");
+      const failWorker = (error: Error) => {
+        // A terminated worker can still deliver a queued event. Ignoring
+        // events from anything but the current worker prevents an old crash
+        // from clearing a worker that is already loading successfully.
+        if (this.worker !== worker) return;
         worker.terminate();
         this.worker = null;
         this.readyMode = null;
         this.failAll(error);
       };
 
+      worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
+        if (this.worker !== worker) return;
+        this.handle(event.data);
+      };
+
+      worker.onerror = (event) => {
+        failWorker(new Error(event.message || "The inference worker crashed."));
+      };
+
+      worker.onmessageerror = () => {
+        failWorker(new Error("The inference worker sent an unreadable message."));
+      };
+
       const message: WorkerRequest = { type: "init", mode };
-      worker.postMessage(message);
+      try {
+        worker.postMessage(message);
+      } catch (error) {
+        failWorker(toError(error));
+      }
     });
   }
 

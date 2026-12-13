@@ -2,9 +2,10 @@ import { chromium } from "playwright";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const BASE = process.env.BASE_URL || "http://127.0.0.1:4173";
-const BASE_DIR = path.dirname(new URL(import.meta.url).pathname);
+const BASE_DIR = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(BASE_DIR, "..", "out");
 const SAMPLE =
   process.env.SAMPLE ||

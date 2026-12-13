@@ -86,7 +86,9 @@ function updateNav() {
   if (!draft?.score) {
     navHint.textContent = "Pick a score to continue";
   } else if (allScored()) {
-    navHint.textContent = last ? "All 50 scored" : "All 50 scored · summary at the end";
+    navHint.textContent = last
+      ? `All ${items.length} scored`
+      : `All ${items.length} scored · summary at the end`;
   } else {
     navHint.textContent = "Enter for next · scores save automatically";
   }

@@ -11,6 +11,24 @@
 
 ### Fixed
 
+- The app now composites into the visible original and cutout canvases instead
+  of keeping a second full-resolution copy of each. On a 12 MP photo that removes
+  roughly 100 MB of canvas memory, the largest avoidable allocation on phones.
+- Worker lifecycle hardening: late messages or crashes from a replaced worker
+  cannot clear the current one, a ready model is only reused when the caller's
+  fallback plan includes it, and a failed `postMessage` now rejects instead of
+  leaving inference pending forever.
+- Inference now validates the mask shape and tensor type, and disposes the input
+  and logits tensors even when preprocessing or inference throws.
+- A browser without a WebP encoder no longer downloads PNG bytes named `.webp`;
+  the app points the user at the PNG button, and the download link is attached
+  to the document for Safari/Firefox reliability.
+- The review gate treats a dataset with no hair/fur images as not applicable
+  instead of failing, rejects duplicate entries in a saved review order, and
+  backs up corrupt or mismatched reviewer state before replacing it.
+- The review navigation count uses the actual image total instead of a hardcoded
+  50, and the benchmark/smoke scripts resolve their own paths with
+  `fileURLToPath` so checkouts with spaces or non-ASCII characters work.
 - Firefox now goes straight to the CPU model instead of downloading the 1024
   and 512 WebGPU models first. ONNX Runtime Web's WebGPU backend fails at
   inference on Firefox, so the old path wasted 221 MB before falling back. The
@@ -41,8 +59,8 @@ Initial pre-release of the browser app.
 - BiRefNet-lite inference in a Web Worker: 1024 WebGPU on desktop, 512 WebGPU on
   mobile/fast mode, 512 WASM when WebGPU is unavailable. The 1024 model is never
   loaded into WASM.
-- Model loading with download progress, pinned revisions, SHA-256 checks, and
-  browser caching.
+- Model loading with download progress, pinned revisions, recorded SHA-256
+  hashes, and browser caching.
 - Desktop model preload after page idle; mobile, Save-Data, slow-network, and
   WASM-only sessions wait for a tap or drag. `?preload=1` forces preload.
 - Drag/drop, paste, and file picker; EXIF orientation; 4096 px output cap.
