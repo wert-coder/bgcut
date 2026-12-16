@@ -52,6 +52,11 @@
 - Added Open Graph and Twitter card metadata plus a 1200×630 preview image.
   Search crawlers remain blocked; link-preview crawlers are allowed.
 
+- Every response now sends a Content-Security-Policy and HSTS. The policy allows
+  the app's own origin plus the model hosts and the ONNX Runtime on jsDelivr,
+  with `wasm-unsafe-eval` for the WASM backend and `blob:` for the runtime's
+  dynamically imported module.
+
 ## 0.1.0 — 2026-12-07
 
 Initial pre-release of the browser app.
