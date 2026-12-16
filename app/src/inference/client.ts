@@ -1,4 +1,5 @@
 import type { Mode } from "../lib/model";
+import { planModes } from "../lib/modes";
 import type { WorkerRequest, WorkerResponse, WorkerStatus } from "./protocol";
 
 export type InferenceResult = {
@@ -261,41 +262,30 @@ export class InferenceClient {
 }
 
 /**
- * Ordered list of modes to try. WebGPU 1024 is the quality default; mobile and
- * low-memory devices start at 512, and CPU-only browsers use WASM 512.
+ * Reads the device signals and asks `planModes` for the ordered mode list.
  */
 export async function chooseModes(): Promise<Mode[]> {
   const requested = new URLSearchParams(location.search).get("mode");
-  if (requested === "cpu" || requested === "wasm") return ["512-wasm"];
-  if (requested === "fast") return ["512-webgpu", "512-wasm"];
-
-  // ONNX Runtime Web's WebGPU backend does not support Firefox yet. Both the
-  // 1024 and 512 WebGPU models fail at inference there, so going through them
-  // would first download two unusable models (221 MB) before the CPU fallback.
-  // Firefox's explicit ?mode=fast still overrides this for future testing.
-  if (/Firefox\//.test(navigator.userAgent)) return ["512-wasm"];
 
   const gpu = (navigator as Navigator & {
     gpu?: { requestAdapter(): Promise<unknown | null> };
   }).gpu;
 
-  if (!gpu) return ["512-wasm"];
-
-  try {
-    const adapter = await gpu.requestAdapter();
-    if (!adapter) return ["512-wasm"];
-  } catch {
-    return ["512-wasm"];
+  let adapter = false;
+  if (gpu) {
+    try {
+      adapter = Boolean(await gpu.requestAdapter());
+    } catch {
+      adapter = false;
+    }
   }
 
-  const ua = navigator.userAgent;
-  const iPadDesktopMode = /Macintosh/i.test(ua) && navigator.maxTouchPoints > 1;
-  const mobile = iPadDesktopMode || /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
-  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
-
-  if (mobile || (typeof memory === "number" && memory <= 4)) {
-    return ["512-webgpu", "512-wasm"];
-  }
-
-  return ["1024-webgpu", "512-webgpu", "512-wasm"];
+  return planModes({
+    requested,
+    userAgent: navigator.userAgent,
+    hasGpu: Boolean(gpu),
+    adapter,
+    maxTouchPoints: navigator.maxTouchPoints,
+    deviceMemory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
+  });
 }
